@@ -1,9 +1,10 @@
 import Image from "next/image";
 import { PhLogoPlay } from "@/sections/PhLogoPlay";
 import { PhMarquee } from "@/sections/PhMarquee";
+import { ShirtArt, SportsFx } from "@/sections/SportsArsenal";
 import { SportsLayer } from "@/sections/SportsLayer";
 import { sportHint, type SportKit } from "@/sections/sports-fx";
-import { EK_FX_CANDIDATES, EK_SECTIONS, type EkSection, type EkourtFx } from "./ekourt-fx";
+import { EK_FX_CANDIDATES, EK_FX_CANDIDATES_5, EK_SECTIONS, type EkSection, type EkourtFx } from "./ekourt-fx";
 import s from "./ekourt.module.css";
 
 // EKOURT concept site for the randomizer. Facts only from EKOURT itself and the brief: 4 indoor courts in Lapu-Lapu City,
@@ -14,22 +15,20 @@ const BOOKING = "https://pickleball.kriv.agency";
 const MAP = "https://www.google.com/maps/search/?api=1&query=10.3321311%2C123.9829649";
 
 function Bg({ fx, at, kit }: { fx: EkourtFx; at: EkSection; kit: SportKit }) {
+  const seed = fx.seed * 10 + EK_SECTIONS.indexOf(at);
+  // generation 5: one calm, realistic layer, no hint chip (discovered, not announced)
+  if (fx.layers) return <SportsFx kind={fx.layers[at]} kit={kit} seed={seed} label="EK" word="EKOURT" className={s.layer} />;
   const roll = fx.rolls[at];
   return <>
-    <SportsLayer {...roll} kit={kit} seed={fx.seed * 10 + EK_SECTIONS.indexOf(at)} label="EK" word="EKOURT" className={s.layer} />
+    <SportsLayer {...roll} kit={kit} seed={seed} label="EK" word="EKOURT" className={s.layer} />
     <span className={s.hint} aria-hidden="true">{sportHint(roll, kit)}</span>
   </>;
 }
 
-const Shirt = ({ jersey }: { jersey: boolean }) => (
-  <svg viewBox="-60 -60 120 120" className={s.shirt} aria-hidden="true">
-    <path d={`M-18 -60 L-41 -54 L-62 -26 L-47 -12 L-37 -20 L-37 60 L37 60 L37 -20 L47 -12 L62 -26 L41 -54 L18 -60 ${jersey ? "L0 -36 Z" : "Q0 -43 -18 -60 Z"}`} />
-    {jersey ? <text x="0" y="16">EK</text> : <text x="0" y="-18" className={s.word}>EKOURT</text>}
-  </svg>
-);
+const Shirt = ({ jersey }: { jersey: boolean }) => <ShirtArt jersey={jersey} tint={jersey ? 0 : 2} className={s.shirt} />;
 
 export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; review: boolean; kit?: SportKit }) {
-  return <div className={s.page} data-palette={fx.palette}>
+  return <div className={s.page} data-palette={fx.palette} data-gen={fx.gen}>
     <p className={s.banner}>Website concept by KRIV for EKOURT Pickleball · not the live booking system · hours and prices to confirm</p>
     <header className={s.top}>
       <a href="#top" className={s.brand}><Image src="/for/ekourt/logo.jpg" alt="EKOURT Pickleball" width={122} height={94} priority /></a>
@@ -118,8 +117,8 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
 
     {review && <details className={s.seedBar} aria-label="Randomizer seed">
       <summary><strong>fx {fx.seed}</strong> {fx.palette} · hero {fx.heroSide} · footer {fx.footer}</summary>
-      <span>{EK_SECTIONS.map((x) => `${x}: ${fx.rolls[x].objects}/${fx.rolls[x].motion}/${fx.rolls[x].touch}`).join(" · ")}</span>
-      <nav>{EK_FX_CANDIDATES.map((n) => <a key={n} href={`?fx=${n}`}>{n}</a>)}<a href={`?fx=${fx.seed + 1}`}>next</a></nav>
+      <span>{EK_SECTIONS.map((x) => `${x}: ${fx.layers ? fx.layers[x] : `${fx.rolls[x].objects}/${fx.rolls[x].motion}/${fx.rolls[x].touch}`}`).join(" · ")}</span>
+      <nav>{[...EK_FX_CANDIDATES_5, ...EK_FX_CANDIDATES].map((n) => <a key={n} href={`?fx=${n}`}>{n}</a>)}<a href={`?fx=${fx.seed + 1}`}>next</a></nav>
     </details>}
   </div>;
 }

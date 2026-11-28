@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EK_FX_CANDIDATES, EK_SECTIONS, ekourtFxFor, ekourtFxSeed } from "@/sections/ekourt/ekourt-fx";
-import { SPORT_MOTIONS, SPORT_OBJECTS, SPORT_TOUCHES, rollSportSections, sportHint } from "@/sections/sports-fx";
+import { EK_BOOKING_5, EK_FX_CANDIDATES, EK_FX_CANDIDATES_5, EK_MERCH_5, EK_SECTIONS, ekourtFxFor, ekourtFxSeed } from "@/sections/ekourt/ekourt-fx";
+import { SPORT_FX, SPORT_MOTIONS, SPORT_OBJECTS, SPORT_TOUCHES, rollSportSections, sportHint } from "@/sections/sports-fx";
 
 describe("EKOURT sports-object backgrounds", () => {
   const seeds = Array.from({ length: 300 }, (_, i) => i + 1);
@@ -46,13 +46,45 @@ describe("EKOURT sports-object backgrounds", () => {
 
   it("honours ?fx= only outside production", () => {
     expect(ekourtFxSeed("123", true)).toBe(123);
-    expect(ekourtFxSeed("123", false)).toBe(EK_FX_CANDIDATES[0]);
-    expect(ekourtFxSeed("nope", true)).toBe(EK_FX_CANDIDATES[0]);
+    expect(ekourtFxSeed("123", false)).toBe(EK_FX_CANDIDATES_5[0]);
+    expect(ekourtFxSeed("nope", true)).toBe(EK_FX_CANDIDATES_5[0]);
   });
 
   it("is reusable for other sports pages with any section list", () => {
     const rolls = rollSportSections(7, ["a", "b", "c", "d", "e"] as const);
     expect(Object.keys(rolls)).toHaveLength(5);
     expect(sportHint({ objects: "paddles", motion: "orbit", touch: "follow" }, "tennis")).toBe("Move · the rackets follow");
+  });
+
+  describe("generation 5 (calm, realistic)", () => {
+    it("gives every section a different layer, merch and booking from their own takes", () => {
+      for (let seed = 1000; seed < 1300; seed++) {
+        const f = ekourtFxFor(seed);
+        expect(f.gen).toBe(5);
+        expect(new Set(Object.values(f.layers!)).size).toBe(EK_SECTIONS.length);
+        expect(EK_MERCH_5).toContain(f.layers!.merch);
+        expect(EK_BOOKING_5).toContain(f.layers!.booking);
+        for (const x of Object.values(f.layers!)) expect(SPORT_FX).toContain(x);
+      }
+    });
+
+    it("three samples never recycle an effect (18 different backgrounds)", () => {
+      const all = EK_FX_CANDIDATES_5.flatMap((s) => Object.values(ekourtFxFor(s).layers!));
+      expect(all).toHaveLength(18);
+      expect(new Set(all).size).toBe(18);
+      expect(new Set(EK_FX_CANDIDATES_5.map((s) => ekourtFxFor(s).palette)).size).toBe(3);
+    });
+
+    it("keeps Kriv's two favourites in the samples and paddles in at most one section", () => {
+      const layers = EK_FX_CANDIDATES_5.map((s) => Object.values(ekourtFxFor(s).layers!));
+      expect(layers.flat()).toContain("merch"); // 800's merch band
+      expect(layers.flat()).toContain("orbit"); // 930's booking direction
+      expect(layers.flat().filter((x) => x === "rally").length).toBeLessThanOrEqual(1);
+    });
+
+    it("leaves older seeds on generation 4", () => {
+      expect(ekourtFxFor(800).gen).toBe(4);
+      expect(ekourtFxFor(800).layers).toBeUndefined();
+    });
   });
 });

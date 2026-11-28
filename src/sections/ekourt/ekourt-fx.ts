@@ -3,7 +3,7 @@
 // EKOURT merch), each one different in objects, motion and interaction. The pools live in ../sports-fx.ts and stay
 // in the arsenal (docs/EFFECTS-ARSENAL.md); pinning a seed later removes nothing.
 
-import { rollSportSections, sportRng, type SportRoll } from "../sports-fx";
+import { rollSportSections, sportRng, type SportFx, type SportRoll } from "../sports-fx";
 
 export const EK_SECTIONS = ["hero", "courts", "booking", "merch", "visit", "footer"] as const;
 export type EkSection = (typeof EK_SECTIONS)[number];
@@ -19,25 +19,46 @@ export type EkourtFx = {
   heroSide: (typeof EK_HERO_SIDES)[number];
   footer: (typeof EK_FOOTERS)[number];
   marquee: (typeof EK_MARQUEES)[number];
+  gen: 4 | 5;
+  /** Generation 5 (seeds 1000 and up): one calm, realistic layer per section. */
+  layers?: Record<EkSection, SportFx>;
 };
+
+// Generation 5 (Kriv, 29 Nov 2026: "too much playing around"; liked 800's merch band and the direction of 930's bookings;
+// then "there should be no recycled effect for the three samples to choose from"). Calm, realistic layers only. Merch rolls
+// one of three merch takes (800's knocked and gathering shirts, a hanging rail, a carousel), booking one of three (930's
+// ball orbit, a court in perspective, a stream of balls); the other four sections take four different small-ball layers.
+// Paddles appear only in the rally. The three samples are picked so their 18 backgrounds never repeat.
+export const EK_MERCH_5: readonly SportFx[] = ["merch", "rack", "spin"];
+export const EK_BOOKING_5: readonly SportFx[] = ["orbit", "court", "stream"];
+export const EK_POOL_5: readonly SportFx[] = ["field", "rise", "trail", "net", "rings", "rally", "rain", "bokeh", "lines", "shine", "pile", "wave"];
 
 export function ekourtFxFor(seed: number): EkourtFx {
   const r = sportRng(seed * 131 + 7);
   const pick = <T,>(list: readonly T[]) => list[Math.floor(r() * list.length)];
-  return {
+  const base = {
     seed,
     rolls: rollSportSections(seed, EK_SECTIONS, { merch: ["merch", "mix"] }),
     palette: pick(EK_PALETTES), heroSide: pick(EK_HERO_SIDES), footer: pick(EK_FOOTERS), marquee: pick(EK_MARQUEES),
   };
+  if (seed < 1000) return { ...base, gen: 4 };
+  const pool = EK_POOL_5.slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  let n = 0;
+  const fixed: Partial<Record<EkSection, SportFx>> = { merch: pick(EK_MERCH_5), booking: pick(EK_BOOKING_5) };
+  const layers = Object.fromEntries(EK_SECTIONS.map((x) => [x, fixed[x] ?? pool[n++]])) as Record<EkSection, SportFx>;
+  return { ...base, gen: 5, layers };
 }
 
 // Three seeds picked from the randomizer's draws so they differ in palette, footer and every section's roll.
 export const EK_FX_CANDIDATES = [800, 847, 930] as const; // night + wave footer · turf + repel + two marquees · court + drag
-export const EK_FX_PINNED: number | null = null; // Kriv picks; until then production shows the first candidate
+// Generation 5 samples: 18 different backgrounds across the three (no effect repeats), three palettes.
+export const EK_FX_CANDIDATES_5 = [1000, 1138, 3376] as const; // turf, 800 merch + 930 orbit · night, rail + stream · court, carousel + court
+export const EK_FX_PINNED: number | null = null; // Kriv picks; until then production shows the first generation 5 sample
 
 /** ?fx=<seed> outside production, otherwise the pinned seed (or the first candidate). */
 export function ekourtFxSeed(value: unknown, allowOverride: boolean): number {
   const raw = Array.isArray(value) ? value[0] : value;
   if (allowOverride && typeof raw === "string" && /^\d{1,6}$/.test(raw)) return Number(raw);
-  return EK_FX_PINNED ?? EK_FX_CANDIDATES[0];
+  return EK_FX_PINNED ?? EK_FX_CANDIDATES_5[0];
 }

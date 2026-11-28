@@ -186,3 +186,59 @@ A canvas under the section's content. Each roll is three picks:
 
 Checklist addition: for a sports or venue client, the section backgrounds can come from the sports layer pool; roll them
 per section with `rollSportSections` so the page never repeats a background.
+
+
+## Generation 5: calm and realistic (29 Nov 2026, EKOURT, Kriv's review of 800 / 847 / 930)
+
+Kriv: "too much playing around ... have our current effects on the arsenal redesigned as small balls ... reduce the paddles
+and make the icons more realistic instead of cartoonish." He liked 800's merch band and the direction of 930's bookings.
+Then: "there should be no recycled effect for the three samples to choose from."
+
+### Realistic drawings (`src/sections/sports-draw.ts`, used by generations 4 and 5)
+- **Ball**: plastic body lit from the top left, rim shade, specular highlight, 26 holes with a dark inside and a lit lip,
+  foreshortened as the ball turns. Small balls come from cached sprites (`ballSprite`, `putBall`), so hundreds stay cheap.
+- **Paddle**: quiet carbon weave, sheen band, thin accent stripe, black edge guard with a highlight, throat, wrapped grip
+  with cylinder shading and an end cap, small wordmark.
+- **Shirt**: curved shoulders and waist, lit from the left with shaded sides, soft folds, back of the neck inside the
+  collar, ribbed collar, stitched hems; jersey with narrow mesh panels and a small print, tee with a chest wordmark.
+- `ShirtArt` draws the same shirt still for product cards; `/for/ekourt/kit` (review only) shows every drawing at full size.
+
+### 18 calm layers (`SportsArsenal.tsx` + `sports-fx-more.ts`, pool `SPORT_FX`, component `SportsFx`)
+| Layer | Built from | What it does | Pointer / touch |
+|---|---|---|---|
+| field | halftone | a grid of tiny balls; a slow diagonal band swells them | swells and spins the ones near it |
+| rise | bubbles | small balls rising with a wobble | bats them aside; a tap bursts them |
+| trail | drift | balls on slow currents with faint trails | currents curl round the pointer |
+| net | nodes | drifting balls tied by thin net cords | the pointer joins the net |
+| rings | ripple | a ball drops and bounces; each bounce rings out on the floor | a tap drops a ball there |
+| orbit | 930's bookings | balls on a tilted ring in depth, near ones bigger | grab one and throw it; it finds its place |
+| merch | 800's merch | jerseys and tees resting; a ball knocks through now and then | they gather round the pointer |
+| rally | (paddles) | the only paddles: two small paddles and one ball in a slow rally | a tap makes the next swing early |
+| rack | new | shirts on hangers along a rail (right of the copy; below it on phones) | the pointer brushes them |
+| spin | new | shirts on a slow carousel in depth, each turning | the pointer steers the turn |
+| court | chart | a court in perspective with one ball rallying over the net | the view leans with the pointer |
+| stream | new | a river of balls in three depth lanes | the pointer parts it |
+| rain | new | balls fall one at a time, bounce and roll away | the pointer deflects them |
+| bokeh | aurora / caustics | out-of-focus balls drifting in depth, a few in focus | the pointer shifts the depth |
+| lines | chart | faint court lines with balls rolling along them | the lines bend round the pointer |
+| shine | glints | resting balls catching the light in turn | the ones near the pointer glint |
+| pile | new | a stacked heap of balls in a corner | the pointer pushes in; a tap pops balls up; they settle |
+| wave | silk | two rows of balls on a slow travelling wave | the pointer lifts the wave |
+
+Line colours (cords, rings, trails, court lines) come from `--fx-line`, set per band (dark on light bands, light on dark).
+All: paused off screen, one composed still frame with reduced motion (checked: 18 of 18 drawn, zero redraws), no clicks taken.
+
+### EKOURT generation 5 (seeds 1000 and up)
+- Merch rolls one of merch / rack / spin; booking one of orbit / court / stream; hero, courts, visit and footer take four
+  different layers from the other twelve. No hint chips (discovered, not announced).
+- Samples **1000** (turf: rain, bokeh, orbit, merch, rings, rally), **1138** (night: shine, field, stream, rack, lines,
+  wave), **3376** (court: rise, net, court, spin, pile, trail): 18 different backgrounds, none repeated. Older seeds
+  (800, 847, 930) still give generation 4.
+
+## Rule: no plain colour backgrounds (Kriv, 29 Nov 2026, for all future websites)
+No surface is a flat fill: every band, header strip, marquee and card gets light (gradient pools, a court-colour glow) and
+texture (fine grain, weave, paper) under its effects. The base must carry the look alone, because canvas effects pause off
+screen and stand still with reduced motion. EKOURT's version: `--grain-dark` / `--grain-light` SVG noise in
+`ekourt.module.css` with gym-light pools.
+
+Checklist addition: **9. Backgrounds**: no flat `background: <colour>` anywhere; name each surface's light and texture.

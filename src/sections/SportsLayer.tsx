@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { animate, token } from "./PhBackdrop";
+import { drawBall, drawPaddle, drawRacket, drawShirt, floorShadow, type SportColors } from "./sports-draw";
 import { sportRng, type SportKit, type SportMotion, type SportObjects, type SportTouch } from "./sports-fx";
 
 // A section background made of sports objects, drawn in code (no images): balls, paddles (or rackets) and the brand's
@@ -23,95 +24,13 @@ type Body = {
   kind: Kind; role: Role; s: number; x: number; y: number; vx: number; vy: number; a: number; va: number;
   hx: number; hy: number; ha: number; ring: number; phase: number; tint: number; lean: number; lift: number; held: boolean; side: number;
 };
-type Colors = { ink: string; paper: string; court: string; turf: string; spark: string; ball: string; ballLight: string; ballDark: string };
+type Colors = SportColors;
 
 const KINDS: Record<SportObjects, Kind[]> = {
   balls: ["ball"], paddles: ["bat"], merch: ["jersey", "tee"], mix: ["ball", "bat", "jersey", "ball", "tee", "bat"],
 };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const radius = (b: Body) => (b.kind === "ball" ? b.s : b.kind === "bat" ? b.s * 0.3 : b.s * 0.4);
-
-// ---------- drawings (origin at the object's centre) ----------
-
-// Pickleball holes spread evenly over the sphere (golden-angle spiral), spun around the vertical axis.
-const HOLES = Array.from({ length: 16 }, (_, i) => [Math.asin(1 - (2 * (i + 0.5)) / 16), i * 2.39996] as const);
-
-function pickleBall(c: CanvasRenderingContext2D, r: number, spin: number, k: Colors) {
-  const g = c.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
-  g.addColorStop(0, k.ballLight); g.addColorStop(0.55, k.ball); g.addColorStop(1, k.ballDark);
-  c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
-  c.fillStyle = k.ballDark;
-  for (const [lat, lon] of HOLES) {
-    const l = lon + spin, z = Math.cos(lat) * Math.cos(l);
-    if (z < 0.12) continue;
-    const px = Math.cos(lat) * Math.sin(l) * r * 0.86, py = Math.sin(lat) * r * 0.86;
-    c.beginPath(); c.ellipse(px, py, r * 0.13 * Math.max(0.25, z), r * 0.13, Math.atan2(py, px), 0, TAU); c.fill();
-  }
-}
-
-function tennisBall(c: CanvasRenderingContext2D, r: number, spin: number, k: Colors) {
-  const g = c.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
-  g.addColorStop(0, k.ballLight); g.addColorStop(0.6, k.ball); g.addColorStop(1, k.ballDark);
-  c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
-  c.save(); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip(); c.rotate(spin);
-  c.strokeStyle = k.paper; c.lineWidth = Math.max(1.2, r * 0.12);
-  c.beginPath(); c.arc(-r * 1.25, 0, r * 0.9, -1, 1); c.stroke();
-  c.beginPath(); c.arc(r * 1.25, 0, r * 0.9, Math.PI - 1, Math.PI + 1); c.stroke();
-  c.restore();
-}
-
-function faceColour(k: Colors, tint: number) { return [k.court, k.turf, k.spark][tint % 3]; }
-
-// A pickleball paddle, standing up: solid face with an edge guard, a stripe and a taped handle.
-function paddle(c: CanvasRenderingContext2D, L: number, k: Colors, tint: number) {
-  const w = L * 0.52, h = L * 0.62, top = -L / 2, hw = L * 0.13;
-  c.fillStyle = k.ink; c.beginPath(); c.roundRect(-hw / 2, top + h - 6, hw, L - h + 6, hw * 0.35); c.fill();
-  c.strokeStyle = k.paper; c.lineWidth = Math.max(1, L * 0.012);
-  for (let i = 1; i < 6; i++) { const y = top + h + ((L - h) * i) / 6; c.beginPath(); c.moveTo(-hw / 2, y - 3); c.lineTo(hw / 2, y + 3); c.stroke(); }
-  c.fillStyle = faceColour(k, tint); c.beginPath(); c.roundRect(-w / 2, top, w, h, [w * 0.44, w * 0.44, w * 0.3, w * 0.3]); c.fill();
-  c.lineWidth = Math.max(2, L * 0.04); c.strokeStyle = k.ink; c.stroke();
-  c.fillStyle = tint % 3 === 2 ? k.court : k.spark; c.fillRect(-w / 2 + L * 0.02, top + h * 0.7, w - L * 0.04, h * 0.07);
-}
-
-// A tennis racket: oval head with strings, open throat and grip.
-function racket(c: CanvasRenderingContext2D, L: number, k: Colors, tint: number) {
-  const rx = L * 0.24, ry = L * 0.3, cy = -L / 2 + ry + 2;
-  c.fillStyle = k.ink; c.beginPath(); c.roundRect(-L * 0.05, cy + ry + L * 0.12, L * 0.1, L * 0.3, L * 0.03); c.fill();
-  c.strokeStyle = faceColour(k, tint); c.lineWidth = Math.max(2, L * 0.035);
-  c.beginPath(); c.moveTo(-rx * 0.45, cy + ry * 0.9); c.lineTo(-L * 0.04, cy + ry + L * 0.13); c.moveTo(rx * 0.45, cy + ry * 0.9); c.lineTo(L * 0.04, cy + ry + L * 0.13); c.stroke();
-  c.save(); c.beginPath(); c.ellipse(0, cy, rx, ry, 0, 0, TAU); c.clip();
-  c.strokeStyle = k.paper; c.lineWidth = 1;
-  for (let x = -rx; x <= rx; x += L * 0.045) { c.beginPath(); c.moveTo(x, cy - ry); c.lineTo(x, cy + ry); c.stroke(); }
-  for (let y = cy - ry; y <= cy + ry; y += L * 0.045) { c.beginPath(); c.moveTo(-rx, y); c.lineTo(rx, y); c.stroke(); }
-  c.restore();
-  c.strokeStyle = faceColour(k, tint); c.lineWidth = Math.max(2.5, L * 0.045); c.beginPath(); c.ellipse(0, cy, rx, ry, 0, 0, TAU); c.stroke();
-}
-
-// Merch: a sublimated jersey (V-neck, side panels, big short mark) or a crew tee (small wordmark on the chest).
-const SHIRT = [[-0.15, -0.5], [-0.34, -0.45], [-0.52, -0.22], [-0.39, -0.1], [-0.31, -0.17], [-0.31, 0.5], [0.31, 0.5], [0.31, -0.17], [0.39, -0.1], [0.52, -0.22], [0.34, -0.45], [0.15, -0.5]] as const;
-
-function shirt(c: CanvasRenderingContext2D, S: number, jersey: boolean, k: Colors, tint: number, label: string, word: string) {
-  const body = [k.court, k.ink, k.turf][tint % 3], trim = tint % 3 === 1 ? k.spark : k.paper;
-  const path = new Path2D();
-  SHIRT.forEach(([x, y], i) => (i ? path.lineTo(x * S, y * S) : path.moveTo(x * S, y * S)));
-  if (jersey) path.lineTo(0, -0.3 * S); else path.quadraticCurveTo(0, -0.36 * S, -0.15 * S, -0.5 * S);
-  path.closePath();
-  c.fillStyle = body; c.fill(path);
-  c.save(); c.clip(path);
-  if (jersey) {
-    c.fillStyle = k.spark; c.fillRect(-0.31 * S, -0.2 * S, 0.08 * S, 0.72 * S); c.fillRect(0.23 * S, -0.2 * S, 0.08 * S, 0.72 * S);
-    c.fillStyle = trim; c.save(); c.translate(-0.45 * S, -0.16 * S); c.rotate(-0.95); c.fillRect(-0.02 * S, -0.06 * S, 0.04 * S, 0.14 * S); c.restore();
-    c.save(); c.translate(0.45 * S, -0.16 * S); c.rotate(0.95); c.fillRect(-0.02 * S, -0.06 * S, 0.04 * S, 0.14 * S); c.restore();
-  } else {
-    c.fillStyle = trim; c.globalAlpha *= 0.9; c.fillRect(-0.31 * S, 0.42 * S, 0.62 * S, 0.03 * S); c.globalAlpha /= 0.9;
-  }
-  c.restore();
-  c.strokeStyle = k.ink; c.lineWidth = Math.max(1, S * 0.018); c.stroke(path);
-  if (jersey) { c.strokeStyle = trim; c.beginPath(); c.moveTo(-0.15 * S, -0.5 * S); c.lineTo(0, -0.3 * S); c.lineTo(0.15 * S, -0.5 * S); c.stroke(); }
-  c.fillStyle = trim; c.textAlign = "center"; c.textBaseline = "middle";
-  if (jersey) { c.font = `900 ${S * 0.3}px system-ui, Arial, sans-serif`; c.fillText(label, 0, 0.1 * S); }
-  else { c.font = `800 ${S * 0.1}px system-ui, Arial, sans-serif`; c.fillText(word, 0, -0.18 * S, 0.5 * S); }
-}
 
 // ---------- the layer ----------
 
@@ -310,14 +229,14 @@ export function SportsLayer({ objects, motion, touch, kit = "pickleball", seed =
     const drawBody = (b: Body) => {
       // a soft contact shadow, then the object turned, leaned (fake 3D) and lifted
       c.save(); c.translate(b.x, b.y);
-      c.fillStyle = "rgba(6, 16, 22, 0.14)"; c.beginPath(); c.ellipse(radius(b) * 0.25, radius(b) * 0.9 + 4, radius(b) * 0.95, radius(b) * 0.28, 0, 0, TAU); c.fill();
+      floorShadow(c, radius(b) * 0.2, radius(b) * 0.95 + 4, radius(b) * 1.1, 0, 0.18);
       if (b.kind === "ball") {
         c.scale(b.lift, b.lift); c.rotate(0.35);
-        (kit === "tennis" ? tennisBall : pickleBall)(c, b.s, b.a, k);
+        drawBall(c, b.s, b.a, k, kit === "tennis");
       } else {
         c.rotate(b.a); c.transform(1, b.lean * 0.25, 0, 1, 0, 0); c.scale(Math.max(0.25, Math.cos(b.lean * 1.15)) * b.lift, b.lift);
-        if (b.kind === "bat") (kit === "tennis" ? racket : paddle)(c, b.s, k, b.tint);
-        else shirt(c, b.s, b.kind === "jersey", k, b.tint, label, word);
+        if (b.kind === "bat") (kit === "tennis" ? drawRacket : drawPaddle)(c, b.s, k, b.tint);
+        else drawShirt(c, b.s, b.kind === "jersey", k, b.tint, label, word);
       }
       c.restore();
     };

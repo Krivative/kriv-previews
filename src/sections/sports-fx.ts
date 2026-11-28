@@ -6,12 +6,16 @@
 export const SPORT_OBJECTS = ["balls", "paddles", "merch", "mix"] as const;          // what flies around
 export const SPORT_MOTIONS = ["bounce", "rally", "drift", "orbit", "knock"] as const;  // how it moves by itself
 export const SPORT_TOUCHES = ["hit", "follow", "tilt", "throw"] as const;              // how it answers the pointer or a finger
+// Generation 5 (calm, realistic): the arsenal layers rebuilt with small balls, plus orbit, merch and a single paddle rally (SportsArsenal.tsx).
+export const SPORT_FX = ["field", "rise", "trail", "net", "rings", "orbit", "merch", "rally",
+  "rack", "spin", "court", "stream", "rain", "bokeh", "lines", "shine", "pile", "wave"] as const; // second set: sports-fx-more.ts
 export const SPORT_KITS = ["pickleball", "tennis"] as const;                           // ball and bat drawings (merch is shared)
 
 export type SportObjects = (typeof SPORT_OBJECTS)[number];
 export type SportMotion = (typeof SPORT_MOTIONS)[number];
 export type SportTouch = (typeof SPORT_TOUCHES)[number];
 export type SportKit = (typeof SPORT_KITS)[number];
+export type SportFx = (typeof SPORT_FX)[number];
 export type SportRoll = { objects: SportObjects; motion: SportMotion; touch: SportTouch };
 
 /** A short on-page hint for the roll, worded for mouse and touch alike. */
