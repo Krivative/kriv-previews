@@ -15,7 +15,15 @@ import { drawShirtCached as drawShirt, floorShadow, putBall, type SportColors } 
 import { sportRng } from "./sports-fx";
 
 export type P = { x: number; y: number; vx: number; vy: number; on: boolean; at: number; tap: boolean; tapX: number; tapY: number };
-export type Env = { W: number; H: number; u: number; k: SportColors; line: string; dpr: number; p: P; tennis: boolean; label: string; word: string; print: HTMLImageElement | null; sub: boolean };
+export type Env = { W: number; H: number; u: number; k: SportColors; line: string; dpr: number; p: P; tennis: boolean; label: string; word: string; print: HTMLImageElement | null; sub: boolean; shirts: HTMLImageElement[] };
+
+/** One merch shirt: a real product photo when the page supplies them (EKOURT's photoreal sublimated mockups, 29 Nov 2026),
+ *  otherwise the drawn shirt. Photos are cut-outs, drawn as images, so they cost nothing per frame. */
+export function drawMerchShirt(c: CanvasRenderingContext2D, e: Env, i: number, S: number, jersey: boolean, tint: number) {
+  const img = e.shirts.length ? e.shirts[i % e.shirts.length] : null;
+  if (img && img.complete && img.naturalWidth) { const d = S * 1.25; c.drawImage(img, -d / 2, -d / 2, d, d); return; }
+  drawShirt(c, S, jersey, e.k, tint, e.label, e.word, e.print, e.sub);
+}
 export type Fx = { step: (t: number, dt: number, e: Env) => void; draw: (c: CanvasRenderingContext2D, e: Env, t: number) => void; grab?: (x: number, y: number) => boolean; release?: (e: Env) => void };
 const TAU = Math.PI * 2;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -48,7 +56,7 @@ export function rack(seed: number): Fx {
         c.save(); c.translate(h.x, rail); c.rotate(h.a);
         c.strokeStyle = "#9aa3aa"; c.lineWidth = 1.6; c.beginPath(); c.arc(0, -2, 5, Math.PI * 0.9, Math.PI * 2.1); c.stroke(); // hook over the rail
         c.beginPath(); c.moveTo(0, 3); c.lineTo(-h.s * 0.38, h.s * 0.12); c.lineTo(h.s * 0.38, h.s * 0.12); c.closePath(); c.stroke(); // hanger
-        c.translate(0, h.s * 0.6); drawShirt(c, h.s, h.jersey, e.k, h.tint, e.label, e.word, e.print, e.sub);
+        c.translate(0, h.s * 0.6); drawMerchShirt(c, e, hang.indexOf(h), h.s, h.jersey, h.tint);
         c.restore();
       }
     },
@@ -66,14 +74,18 @@ export function spin(seed: number): Fx {
       ang += va * dt;
     },
     draw(c, e) {
-      const cx = e.W < 700 ? e.W / 2 : e.W * 0.7, cy = e.H * 0.55, R = Math.min(e.W * (e.W < 700 ? 0.36 : 0.22), 260), S = 92 * e.u;
+      // with photo shirts the carousel orbits the mascot on the right of the EKOURT print (a merch halo round Agila);
+      // on phones it turns along the foot of the band, under the cards
+      const photo = e.shirts.length > 0, narrow = e.W < 700;
+      const cx = narrow ? e.W / 2 : e.W * (photo ? 0.79 : 0.7), cy = photo ? (narrow ? e.H - 80 : e.H * 0.5) : e.H * 0.55;
+      const R = Math.min(e.W * (narrow ? 0.36 : photo ? 0.15 : 0.22), photo ? 210 : 260), S = 92 * e.u * (photo && !narrow ? 0.78 : 1);
       const items = Array.from({ length: n }, (_, i) => { const a = ang + (i / n) * TAU; return { i, a, z: Math.cos(a) }; }).sort((p, q) => p.z - q.z);
       for (const it of items) {
         const x = cx + Math.sin(it.a) * R, y = cy + it.z * 16, s = 0.72 + 0.28 * (it.z + 1) / 2;
         c.globalAlpha = 0.5 + 0.5 * (it.z + 1) / 2;
         floorShadow(c, x, cy + S * 0.62, S * 0.45 * s, 0, 0.2);
         c.save(); c.translate(x, y); c.scale(s * (0.3 + 0.7 * Math.abs(Math.cos(it.a * 1.5))), s);
-        drawShirt(c, S, it.i % 2 === 0, e.k, tints[it.i], e.label, e.word, e.print, e.sub); c.restore();
+        drawMerchShirt(c, e, it.i, S * (e.shirts.length ? 1.15 : 1), it.i % 2 === 0, tints[it.i]); c.restore();
       }
       c.globalAlpha = 1;
     },

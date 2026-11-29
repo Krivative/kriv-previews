@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { PhMarquee } from "@/sections/PhMarquee";
-import { ShirtArt, SportsFx } from "@/sections/SportsArsenal";
+import { SportsFx } from "@/sections/SportsArsenal";
 import { SportsLayer } from "@/sections/SportsLayer";
 import { sportHint, type SportKit } from "@/sections/sports-fx";
 import { EkourtBooking } from "./EkourtBooking";
@@ -29,13 +29,17 @@ const EXPERIENCE = [["Casual play", "Relaxed games with friends and family."], [
 const REELS = [["reel-1", "From deep to dangerous"], ["reel-2", "Plant, turn, go"], ["reel-3", "Good rallies, great company"]] as const;
 // EKOURT's official logo (Kriv, 29 Nov 2026), also printed on the merch. Brand pack: KRIV Brain outputs/ekourt/brand/.
 const PRINT = "/for/ekourt/logo-print.png";
+// Photoreal sublimated EKOURT merch with the Agila mascot (Magnific, approved by Kriv 29 Nov 2026), cut out on transparent
+// backgrounds. The moving merch layers spin these; the cards show three of them. Masters: KRIV Brain outputs/ekourt/brand/merch/.
+const SHIRTS = ["volt-tee", "night-jersey", "lime-tee", "volt-jersey", "night-tee", "lime-jersey"].map((n) => `/for/ekourt/merch/${n}-sm.webp`);
+const CARDS = [["volt-tee", "Volt tee"], ["night-tee", "Night tee"], ["lime-jersey", "Lime match jersey"]] as const;
 const MAP = "https://www.google.com/maps/search/?api=1&query=EKourt+Pickleball+Pusok+Lapu-Lapu+City";
 
 function Bg({ fx, at, kit }: { fx: EkourtFx; at: EkSection | EkExtra; kit: SportKit }) {
   const seed = fx.seed * 10 + (EK_SECTIONS as readonly string[]).indexOf(at) + (at === "highlights" ? 7 : at === "experience" ? 8 : 0);
   if (at === "highlights" || at === "experience") return fx.extra ? <SportsFx kind={fx.extra[at]} kit={kit} seed={seed} print={PRINT} className={s.layer} /> : null;
   // generation 5: one calm, realistic layer, no hint chip (discovered, not announced)
-  if (fx.layers) return <SportsFx kind={fx.layers[at]} kit={kit} seed={seed} label="EK" word="EKOURT" print={PRINT} sublimation className={s.layer} />;
+  if (fx.layers) return <SportsFx kind={fx.layers[at]} kit={kit} seed={seed} label="EK" word="EKOURT" print={PRINT} sublimation shirtImages={SHIRTS} className={s.layer} />;
   const roll = fx.rolls[at];
   return <>
     <SportsLayer {...roll} kit={kit} seed={seed} label="EK" word="EKOURT" print={PRINT} className={s.layer} />
@@ -43,8 +47,6 @@ function Bg({ fx, at, kit }: { fx: EkourtFx; at: EkSection | EkExtra; kit: Sport
   </>;
 }
 
-// EKOURT merch is sublimated (Kriv, 29 Nov 2026): Volt jersey (electric blue, lime slashes) and Night tee (ink, blue and lime)
-const Shirt = ({ jersey }: { jersey: boolean }) => <ShirtArt jersey={jersey} tint={jersey ? 0 : 1} print={PRINT} sublimation className={s.shirt} />;
 
 export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; review: boolean; kit?: SportKit }) {
   return <div className={s.page} data-palette={fx.palette} data-gen={fx.gen}>
@@ -132,10 +134,9 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
         <div className={s.inner}>
           <p className={s.kicker}>Merch</p>
           <h2 id="merch-title">Wear the court.</h2>
-          <p className={s.lead}>Sublimated jerseys and tees: the whole shirt is the print, dyed into the fabric so it never cracks or peels. EKOURT colours, logo on the chest. Concept designs, not on sale yet.</p>
+          <p className={s.lead}>Sublimated jerseys and tees starring Agila, the EKOURT eagle: the whole shirt is the print, dyed into the fabric so it never cracks or peels. Concept designs, not on sale yet.</p>
           <div className={s.merch}>
-            <figure><Shirt jersey /><figcaption>Volt match jersey · concept</figcaption></figure>
-            <figure><Shirt jersey={false} /><figcaption>Night court tee · concept</figcaption></figure>
+            {CARDS.map(([f, t]) => <figure key={f}><Image src={`/for/ekourt/merch/${f}.webp`} alt={`EKOURT ${t}, sublimated, with the Agila mascot (concept)`} width={900} height={900} className={s.shirtPhoto} sizes="220px" /><figcaption>{t} · concept</figcaption></figure>)}
           </div>
         </div>
       </section>

@@ -167,9 +167,9 @@
 /* ---------- 29 Nov 2026 round: 3376 refined, ekourt.co facts, booking, highlights, vector logo footer, ball cursor ---------- */
 
 /* the pickleball cursor (the logo's ball); links and controls get the ball with a blue ring */
-/* Kriv, 29 Nov 2026: a realistic pickleball with a pointer arrow in the logo's style; the hotspot is the arrow's tip */
-.page { cursor: url("/for/ekourt/cursor-ball.png") 1 1, auto; cursor: -webkit-image-set(url("/for/ekourt/cursor-ball.png") 1x, url("/for/ekourt/cursor-ball@2x.png") 2x) 1 1, auto; }
-.page :is(a, button, summary, label, select, video) { cursor: url("/for/ekourt/cursor-ball-hover.png") 1 1, pointer; cursor: -webkit-image-set(url("/for/ekourt/cursor-ball-hover.png") 1x, url("/for/ekourt/cursor-ball-hover@2x.png") 2x) 1 1, pointer; }
+/* Kriv, 29 Nov 2026: a bigger realistic pickleball wrapped in a teardrop that tapers to the pointer tip (the hotspot) */
+.page { cursor: url("/for/ekourt/cursor-ball.png") 3 3, auto; cursor: -webkit-image-set(url("/for/ekourt/cursor-ball.png") 1x, url("/for/ekourt/cursor-ball@2x.png") 2x) 3 3, auto; }
+.page :is(a, button, summary, label, select, video) { cursor: url("/for/ekourt/cursor-ball-hover.png") 3 3, pointer; cursor: -webkit-image-set(url("/for/ekourt/cursor-ball-hover.png") 1x, url("/for/ekourt/cursor-ball-hover@2x.png") 2x) 3 3, pointer; }
 .page :is(input[type=text], input:not([type])) { cursor: text; }
 
 /* the courts band: the court itself as the background (acrylic blue in a green surround, painted lines, gym light, grain) */
@@ -303,3 +303,7 @@
 .band[data-print] .lead { color: #d6e4f7; }
 .band[data-print] .inner > :is(h2, p) { text-shadow: 0 2px 18px #05090dcc; }
 .band[data-print] .merch figure { background: var(--grain-dark), radial-gradient(ellipse 80% 60% at 50% 0%, #ffffff, transparent 75%), linear-gradient(160deg, #f6f8f7, #dbe4df); box-shadow: 0 22px 50px #00000070; }
+
+/* photo merch cards */
+.shirtPhoto { display: block; width: 190px; height: 190px; object-fit: contain; filter: drop-shadow(0 12px 18px #0000004d); }
+.band[data-print] .merch figure { padding: 14px 14px 10px; }
