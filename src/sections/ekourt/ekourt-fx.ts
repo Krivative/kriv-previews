@@ -22,7 +22,14 @@ export type EkourtFx = {
   gen: 4 | 5;
   /** Generation 5 (seeds 1000 and up): one calm, realistic layer per section. */
   layers?: Record<EkSection, SportFx>;
+  /** Layers for the sections added on 29 Nov (highlights perk, experience): never one the seed already uses. */
+  extra?: Record<EkExtra, SportFx>;
 };
+export const EK_EXTRA = ["highlights", "experience"] as const;
+export type EkExtra = (typeof EK_EXTRA)[number];
+// Per-seed refinements Kriv asked for. 3376 (Kriv, 29 Nov 2026: "I like 3376, but maybe more atom like connections"):
+// its courts band trades the net for the atom layer.
+export const EK_OVERRIDES: Record<number, Partial<Record<EkSection, SportFx>>> = { 3376: { courts: "atom" } };
 
 // Generation 5 (Kriv, 29 Nov 2026: "too much playing around"; liked 800's merch band and the direction of 930's bookings;
 // then "there should be no recycled effect for the three samples to choose from"). Calm, realistic layers only. Merch rolls
@@ -47,14 +54,18 @@ export function ekourtFxFor(seed: number): EkourtFx {
   let n = 0;
   const fixed: Partial<Record<EkSection, SportFx>> = { merch: pick(EK_MERCH_5), booking: pick(EK_BOOKING_5) };
   const layers = Object.fromEntries(EK_SECTIONS.map((x) => [x, fixed[x] ?? pool[n++]])) as Record<EkSection, SportFx>;
-  return { ...base, gen: 5, layers };
+  Object.assign(layers, EK_OVERRIDES[seed] ?? {});
+  const used = new Set(Object.values(layers));
+  const spare = [...EK_POOL_5, "atom" as SportFx].filter((x) => !used.has(x) && x !== "rally");
+  const extra = { highlights: spare[0], experience: spare[1] } as Record<EkExtra, SportFx>;
+  return { ...base, gen: 5, layers, extra };
 }
 
 // Three seeds picked from the randomizer's draws so they differ in palette, footer and every section's roll.
 export const EK_FX_CANDIDATES = [800, 847, 930] as const; // night + wave footer · turf + repel + two marquees · court + drag
 // Generation 5 samples: 18 different backgrounds across the three (no effect repeats), three palettes.
 export const EK_FX_CANDIDATES_5 = [1000, 1138, 3376] as const; // turf, 800 merch + 930 orbit · night, rail + stream · court, carousel + court
-export const EK_FX_PINNED: number | null = null; // Kriv picks; until then production shows the first generation 5 sample
+export const EK_FX_PINNED: number | null = 3376; // Kriv, 29 Nov 2026: "I like 3376" (refined: atom courts, vector logo footer)
 
 /** ?fx=<seed> outside production, otherwise the pinned seed (or the first candidate). */
 export function ekourtFxSeed(value: unknown, allowOverride: boolean): number {

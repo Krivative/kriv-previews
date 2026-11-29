@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { animate, token } from "./PhBackdrop";
 import { drawBall, drawPaddle, drawShirt, floorShadow, loadPrint, putBall, type SportColors } from "./sports-draw";
 import { sportRng, type SportFx, type SportKit } from "./sports-fx";
-import { bokeh, court, fresh, lines, pile, rack, rain, shine, spin, stream, wave, type Env, type Fx, type P } from "./sports-fx-more";
+import { atom, bokeh, court, fresh, lines, pile, rack, rain, shine, spin, stream, wave, type Env, type Fx, type P } from "./sports-fx-more";
 
 // Generation 5 (Kriv, 29 Nov 2026: "too much playing around ... have our current effects on the arsenal redesigned as small
 // balls ... reduce the paddles ... more realistic"). Calm, realistic layers. Most are the existing arsenal layers rebuilt
@@ -254,7 +254,7 @@ function rally(): Fx {
   };
 }
 
-const MAKERS: Record<SportFx, (seed: number) => Fx> = { field, rise, trail, net, rings, orbit, merch, rally, rack, spin, court, stream, rain, bokeh, lines, shine, pile, wave };
+const MAKERS: Record<SportFx, (seed: number) => Fx> = { field, rise, trail, net, rings, orbit, merch, rally, rack, spin, court, stream, rain, bokeh, lines, shine, pile, wave, atom };
 
 export function SportsFx({ kind, seed = 1, kit = "pickleball", label = "EK", word = "EKOURT", print, className, style }: {
   kind: SportFx; seed?: number; kit?: SportKit; label?: string; word?: string; print?: string; className?: string; style?: CSSProperties;

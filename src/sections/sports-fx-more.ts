@@ -245,3 +245,70 @@ export function wave(): Fx {
     },
   };
 }
+
+// atom (Kriv, 29 Nov 2026, on 3376's courts: "more atom like connections"): balls as nuclei joined by bonds, each with small
+// balls orbiting on tilted rings in depth. The nucleus nearest the pointer leans toward it and its electrons spin faster and
+// wider; a tap excites the atom it lands near (its electrons jump to a bigger ring, then settle).
+export function atom(seed: number): Fx {
+  const r = sportRng(seed);
+  type El = { ring: number; tilt: number; sp: number; ph: number; r: number };
+  type Nu = { hx: number; hy: number; x: number; y: number; vx: number; vy: number; r: number; a: number; els: El[]; excite: number };
+  let nuclei: Nu[] = [];
+  let bonds: [number, number][] = [];
+  return {
+    step(t, dt, e) {
+      if (!nuclei.length) {
+        const n = e.W < 700 ? 3 : clamp(Math.round(e.W / 300), 4, 6);
+        nuclei = Array.from({ length: n }, (_, i) => {
+          // atoms sit in the open space (beside the heading, below the cards), not behind the content
+          const top = i % 2 === 0, wide = e.W >= 700;
+          const hx = wide && top ? e.W * (0.5 + (0.45 * (i / 2 + 0.5)) / Math.ceil(n / 2)) : e.W * (0.08 + (0.84 * (i + 0.5)) / n), hy = top ? e.H * (0.14 + 0.08 * r()) : e.H * (0.86 + 0.05 * r());
+          return { hx, hy, x: hx, y: hy, vx: 0, vy: 0, r: (11 + r() * 5) * e.u, a: r() * TAU, excite: 0,
+            els: Array.from({ length: 2 + Math.floor(r() * 2) }, (_, k) => ({ ring: (44 + k * 18 + r() * 10) * e.u, tilt: r() * Math.PI, sp: (0.5 + r() * 0.5) * (k % 2 ? -1 : 1), ph: r() * TAU, r: (3.2 + r() * 1.6) * e.u })) };
+        });
+        bonds = [];
+        nuclei.forEach((a, i) => { // each nucleus bonds to its nearest neighbour; a chain keeps the molecule joined
+          let best = -1, bd = Infinity;
+          nuclei.forEach((b, j) => { if (j !== i) { const d = Math.hypot(a.hx - b.hx, a.hy - b.hy); if (d < bd) { bd = d; best = j; } } });
+          const key: [number, number] = [Math.min(i, best), Math.max(i, best)];
+          if (best >= 0 && !bonds.some((b) => b[0] === key[0] && b[1] === key[1])) bonds.push(key);
+          if (i > 0 && !bonds.some((b) => b[0] === i - 1 && b[1] === i)) bonds.push([i - 1, i]);
+        });
+      }
+      let near: Nu | null = null, nd = 220;
+      if (fresh(e.p)) for (const n of nuclei) { const d = Math.hypot(n.x - e.p.x, n.y - e.p.y); if (d < nd) { nd = d; near = n; } }
+      for (const n of nuclei) {
+        const lean = n === near ? 0.22 : 0;
+        const tx = n.hx + Math.sin(t * 0.3 + n.a) * 10 + (near === n ? (e.p.x - n.hx) * lean : 0), ty = n.hy + Math.cos(t * 0.25 + n.a) * 8 + (near === n ? (e.p.y - n.hy) * lean : 0);
+        n.vx += ((tx - n.x) * 3 - n.vx * 2.6) * dt; n.vy += ((ty - n.y) * 3 - n.vy * 2.6) * dt;
+        n.x += n.vx * dt; n.y += n.vy * dt; n.a += dt * 0.2;
+        if (e.p.tap && Math.hypot(n.x - e.p.tapX, n.y - e.p.tapY) < 160) n.excite = 1;
+        n.excite = Math.max(0, n.excite - dt * 0.6);
+        const boost = (n === near ? 1.8 : 1) + n.excite * 1.5;
+        for (const el of n.els) el.ph += el.sp * dt * boost;
+      }
+    },
+    draw(c, e) {
+      // bonds: two thin cords, like a double bond
+      c.strokeStyle = e.line; c.lineWidth = 1.1;
+      for (const [i, j] of bonds) {
+        const a = nuclei[i], b = nuclei[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ox = (-dy / d) * 2.2, oy = (dx / d) * 2.2;
+        c.globalAlpha = 0.28;
+        c.beginPath(); c.moveTo(a.x + ox, a.y + oy); c.lineTo(b.x + ox, b.y + oy); c.moveTo(a.x - ox, a.y - oy); c.lineTo(b.x - ox, b.y - oy); c.stroke();
+      }
+      for (const n of nuclei) {
+        const grow = 1 + n.excite * 0.45;
+        // orbit rings, then electrons behind the nucleus, the nucleus, electrons in front
+        const pos = n.els.map((el) => { const ring = el.ring * grow, x = Math.cos(el.ph) * ring, y = Math.sin(el.ph) * ring * 0.34, ct = Math.cos(el.tilt), st = Math.sin(el.tilt);
+          return { el, ring, x: n.x + x * ct - y * st, y: n.y + x * st + y * ct, z: Math.sin(el.ph) }; });
+        c.lineWidth = 0.8; c.globalAlpha = 0.16;
+        for (const p of pos) { c.beginPath(); c.ellipse(n.x, n.y, p.ring, p.ring * 0.34, p.el.tilt, 0, TAU); c.stroke(); }
+        c.globalAlpha = 1;
+        for (const p of pos) if (p.z < 0) { c.globalAlpha = 0.55; putBall(c, p.x, p.y, p.el.r * 0.85, p.el.ph * 3, e.k, e.dpr, e.tennis); }
+        c.globalAlpha = 1; putBall(c, n.x, n.y, n.r, n.a, e.k, e.dpr, e.tennis);
+        for (const p of pos) if (p.z >= 0) putBall(c, p.x, p.y, p.el.r, p.el.ph * 3, e.k, e.dpr, e.tennis);
+      }
+      c.globalAlpha = 1;
+    },
+  };
+}

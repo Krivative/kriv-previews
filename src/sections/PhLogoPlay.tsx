@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import p from "./ph-rates.module.css";
 
 // The giant kriv× footer logo as a toy (round 3, Kriv 23 Nov 2026: "not black, play around the logo").
@@ -15,8 +15,9 @@ const HINT: Record<LogoPlay, string> = { repel: "Push the logo around", wave: "M
 type Body = { x: number; y: number; vx: number; vy: number; r: number; vr: number; held: boolean; gx: number; gy: number };
 
 // letters / lastClass / className / hint let any brand use it: the last part is the one that spins or faces the pointer
-// (kriv×: the ×; PCO's A5 mark: the teal underline).
-export function PhLogoPlay({ mode, letters = LETTERS, lastClass, className, hint, spin = true }: { mode: LogoPlay; letters?: string[]; lastClass?: string; className?: string; hint?: string; spin?: boolean }) {
+// (kriv×: the ×; PCO's A5 mark: the teal underline). parts (EKOURT, 29 Nov 2026) swaps the letters for pieces of a real logo,
+// each placed with partStyles (absolute, in % of the logo box), so a vector logo can play the same way.
+export function PhLogoPlay({ mode, letters = LETTERS, lastClass, className, hint, spin = true, parts, partStyles, label }: { mode: LogoPlay; letters?: string[]; lastClass?: string; className?: string; hint?: string; spin?: boolean; parts?: ReactNode[]; partStyles?: CSSProperties[]; label?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     const box = ref.current;
@@ -107,8 +108,10 @@ export function PhLogoPlay({ mode, letters = LETTERS, lastClass, className, hint
   }, [mode, spin]);
 
   return <>
-    <p ref={ref} className={`${p.play} ${className ?? ""}`} data-play={mode} aria-hidden="true">
-      {letters.map((l, i) => <span key={`${l}${i}`} data-l={i} className={i === letters.length - 1 ? lastClass ?? p.playX : undefined}>{l}</span>)}
+    <p ref={ref} className={`${p.play} ${className ?? ""}`} data-play={mode} aria-hidden={label ? undefined : "true"} role={label ? "img" : undefined} aria-label={label}>
+      {parts
+        ? parts.map((node, i) => <span key={i} data-l={i} style={partStyles?.[i]} className={i === parts.length - 1 ? lastClass : undefined}>{node}</span>)
+        : letters.map((l, i) => <span key={`${l}${i}`} data-l={i} className={i === letters.length - 1 ? lastClass ?? p.playX : undefined}>{l}</span>)}
     </p>
     <p className={p.hint} aria-hidden="true">{hint ?? HINT[mode]}</p>
   </>;

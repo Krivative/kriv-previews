@@ -1,23 +1,36 @@
 import Image from "next/image";
-import { PhLogoPlay } from "@/sections/PhLogoPlay";
 import { PhMarquee } from "@/sections/PhMarquee";
 import { ShirtArt, SportsFx } from "@/sections/SportsArsenal";
 import { SportsLayer } from "@/sections/SportsLayer";
 import { sportHint, type SportKit } from "@/sections/sports-fx";
-import { EK_FX_CANDIDATES, EK_FX_CANDIDATES_5, EK_SECTIONS, type EkSection, type EkourtFx } from "./ekourt-fx";
+import { EkourtBooking } from "./EkourtBooking";
+import { EkourtLogoPlay } from "./EkourtLogo";
+import { EK_FX_CANDIDATES, EK_FX_CANDIDATES_5, EK_SECTIONS, type EkExtra, type EkSection, type EkourtFx } from "./ekourt-fx";
 import s from "./ekourt.module.css";
 
-// EKOURT concept site for the randomizer. Facts only from EKOURT itself and the brief: 4 indoor courts in Lapu-Lapu City,
-// soft opening 28 Nov 2026, the sign's tagline, the booking demo KRIV built (pickleball.kriv.agency). Hours, prices and
-// merch are not confirmed, so the page says so instead of inventing them.
-const FACTS = ["4 indoor courts", "Lapu-Lapu City, Cebu", "Soft opening 28 Nov 2026", "Book a court online", "Drive your Energy. Own your Balance"];
-const BOOKING = "https://pickleball.kriv.agency";
+// EKOURT concept site for the randomizer. Facts from EKOURT itself: www.ekourt.co (four covered courts, indoor acrylic surface,
+// 8am–12am daily, weekday ₱450 until 4pm / ₱500 after, weekend ₱500 / ₱550, address, desk phone, FAQ), the sign's tagline,
+// the soft opening date, and Kriv's word (29 Nov 2026): market the courts as USAPA standard, highlight reels as a perk.
+const FACTS = ["4 USAPA standard courts", "Indoor acrylic surface", "Open 8am–12am daily", "From ₱450 an hour", "Pusok, Lapu-Lapu City", "Drive your Energy. Own your Balance"];
+const PHONE = "(0999) 222-1998";
+const ADDRESS = "Mactan Economic Zone 1, M.L. Quezon National Highway, Pusok, Lapu-Lapu City, 6015 Cebu";
+const FAQ = [
+  ["Do I need previous pickleball experience?", "Not at all. EKOURT welcomes players of all experience levels, whether it's your first time holding a paddle or your hundredth game."],
+  ["Can beginners play at EKOURT?", "Absolutely. Pickleball is easy to learn and enjoyable for players of different ages and skill levels."],
+  ["Can I book a court in advance?", "Yes. Reserve your preferred schedule through the booking system, up to 12 months ahead."],
+  ["Can I play with friends?", "Of course. Bring your friends, family or playing group and enjoy a game together."],
+  ["What should I bring?", "Comfortable sportswear, appropriate footwear and your enthusiasm for the game."],
+  ["Where is EKOURT located?", "In Pusok, Lapu-Lapu City, Cebu, Philippines: Mactan Economic Zone 1, along M.L. Quezon National Highway."],
+] as const;
+const EXPERIENCE = [["Casual play", "Relaxed games with friends and family."], ["Competitive play", "Challenge your skills and push yourself to improve."], ["First-time players", "Discover a new sport in a welcoming place."], ["Group sessions", "Bring your crew together for an active day on court."]] as const;
+const REELS = [["reel-1", "From deep to dangerous"], ["reel-2", "Plant, turn, go"], ["reel-3", "Good rallies, great company"]] as const;
 // EKOURT's official logo (Kriv, 29 Nov 2026), also printed on the merch. Brand pack: KRIV Brain outputs/ekourt/brand/.
 const PRINT = "/for/ekourt/logo-print.png";
-const MAP = "https://www.google.com/maps/search/?api=1&query=10.3321311%2C123.9829649";
+const MAP = "https://www.google.com/maps/search/?api=1&query=EKourt+Pickleball+Pusok+Lapu-Lapu+City";
 
-function Bg({ fx, at, kit }: { fx: EkourtFx; at: EkSection; kit: SportKit }) {
-  const seed = fx.seed * 10 + EK_SECTIONS.indexOf(at);
+function Bg({ fx, at, kit }: { fx: EkourtFx; at: EkSection | EkExtra; kit: SportKit }) {
+  const seed = fx.seed * 10 + (EK_SECTIONS as readonly string[]).indexOf(at) + (at === "highlights" ? 7 : at === "experience" ? 8 : 0);
+  if (at === "highlights" || at === "experience") return fx.extra ? <SportsFx kind={fx.extra[at]} kit={kit} seed={seed} print={PRINT} className={s.layer} /> : null;
   // generation 5: one calm, realistic layer, no hint chip (discovered, not announced)
   if (fx.layers) return <SportsFx kind={fx.layers[at]} kit={kit} seed={seed} label="EK" word="EKOURT" print={PRINT} className={s.layer} />;
   const roll = fx.rolls[at];
@@ -31,10 +44,10 @@ const Shirt = ({ jersey }: { jersey: boolean }) => <ShirtArt jersey={jersey} tin
 
 export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; review: boolean; kit?: SportKit }) {
   return <div className={s.page} data-palette={fx.palette} data-gen={fx.gen}>
-    <p className={s.banner}>Website concept by KRIV for EKOURT Pickleball · not the live booking system · hours and prices to confirm</p>
+    <p className={s.banner}>Website concept by KRIV for EKOURT Pickleball · bookings here are a demo and stay in your browser</p>
     <header className={s.top}>
       <a href="#top" className={s.brand}><Image src="/for/ekourt/logo.png" alt="EKOURT Pickleball" width={2000} height={584} sizes="220px" priority /></a>
-      <nav aria-label="Main"><a href="#courts">Courts</a><a href="#visit">Visit</a><a className={s.pill} href="#booking">Book a court</a></nav>
+      <nav aria-label="Main"><a href="#courts">Courts</a><a href="#highlights">Highlights</a><a href="#experience">Experience</a><a href="#visit">Find us</a><a className={s.pill} href="#booking">Book a court</a></nav>
     </header>
 
     <main id="top">
@@ -43,23 +56,28 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
         <Image className={s.heroPhoto} src="/for/ekourt/hero-play.jpg" alt="Players mid-rally on the EKOURT indoor courts" fill priority sizes="100vw" />
         <Bg fx={fx} kit={kit} at="hero" />
         <div className={s.heroCopy}>
-          <p className={s.kicker}>Indoor pickleball · Lapu-Lapu City</p>
+          <p className={s.kicker}>Play more. Connect more. Live more.</p>
           <h1 id="ek-title">Play at <em>EKOURT.</em></h1>
-          <p>Four indoor courts under one roof. Soft opening 28 November 2026. Bring your paddle and your crew.</p>
-          <div className={s.actions}><a className={s.pill} href="#booking">See how booking works</a><a className={s.ghost} href="#visit">Plan a visit</a></div>
+          <p>Four USAPA standard courts under one roof in Lapu-Lapu City. Open 8am to 12am, from ₱450 an hour. Every game comes with your highlights.</p>
+          <div className={s.actions}><a className={s.pill} href="#booking">Book a court</a><a className={s.ghost} href="#highlights">See the highlights perk</a></div>
         </div>
       </section>
       <PhMarquee items={FACTS} label="EKOURT at a glance" seconds={36} />
 
-      <section className={s.band} id="courts" data-sport data-tone="paper" aria-labelledby="courts-title">
+      <section className={s.band} id="courts" data-sport data-tone="acrylic" aria-labelledby="courts-title">
         <Bg fx={fx} kit={kit} at="courts" />
         <div className={s.inner}>
           <p className={s.kicker}>The courts</p>
-          <h2 id="courts-title">Four courts. Blue, green, indoors.</h2>
-          <p className={s.lead}>Every court is indoors with a blue playing area and green surround, so the weather never cancels a game.</p>
+          <h2 id="courts-title">USAPA standard courts.</h2>
+          <p className={s.lead}>Four courts built to USA Pickleball standard size, on an indoor acrylic surface under the warehouse roof. Rain never cancels a game, day or night.</p>
           <ol className={s.courts}>
-            {[1, 2, 3, 4].map((n) => <li key={n}><span className={s.court} aria-hidden="true" /><strong>Court {n}</strong><small>Indoor</small></li>)}
+            {[1, 2, 3, 4].map((n) => <li key={n}><span className={s.court} aria-hidden="true" /><strong>Court {n}</strong><small>USAPA standard · indoor acrylic · from ₱450/hr</small></li>)}
           </ol>
+          <ul className={s.rates}>
+            <li><strong>Weekdays</strong><span>₱450 until 4pm · ₱500 after</span></li>
+            <li><strong>Weekends</strong><span>₱500 until 4pm · ₱550 after</span></li>
+            <li><strong>Open</strong><span>8am–12am daily</span></li>
+          </ul>
         </div>
       </section>
 
@@ -67,14 +85,35 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
         <Bg fx={fx} kit={kit} at="booking" />
         <div className={s.inner}>
           <p className={s.kicker}>Court bookings</p>
-          <h2 id="booking-title">When are we playing?</h2>
-          <ol className={s.steps}>
-            <li><strong>Pick a day</strong><span>Today, tomorrow or any date ahead.</span></li>
-            <li><strong>Tap an open hour</strong><span>Each court books in one-hour slots.</span></li>
-            <li><strong>Pay or hold</strong><span>Members can hold a slot for an hour and pay later.</span></li>
-            <li><strong>Join the waitlist</strong><span>Get the slot when someone cancels.</span></li>
-          </ol>
-          <a className={s.pill} href={BOOKING} target="_blank" rel="noopener">Try the booking demo</a>
+          <h2 id="booking-title">Book a court.</h2>
+          <p className={s.lead}>Pick a court and a day, then tap any open hours. Members can hold a court for an hour; booked hours take a waitlist.</p>
+          <EkourtBooking />
+        </div>
+      </section>
+
+      <section className={s.band} id="highlights" data-sport data-tone="ink" aria-labelledby="hl-title">
+        <Bg fx={fx} kit={kit} at="highlights" />
+        <div className={s.inner}>
+          <p className={s.kicker}>Your perk for playing here</p>
+          <h2 id="hl-title">Every game, a highlight.</h2>
+          <p className={s.lead}>Play at EKOURT and walk away with your best rallies cut into reels, called play by play. Made from footage shot on our courts.</p>
+          <div className={s.reels}>
+            {REELS.map(([f, t]) => <figure key={f}><video src={`/for/ekourt/reels/${f}.mp4`} poster={`/for/ekourt/reels/${f}.jpg`} controls playsInline preload="none" /><figcaption>{t}</figcaption></figure>)}
+          </div>
+          <p className={s.tiny}>Narrated by Janna B, an AI commentator voice. Sample reels from EKOURT&apos;s soft opening.</p>
+        </div>
+      </section>
+
+      <section className={s.band} id="experience" data-sport data-tone="paper" aria-labelledby="xp-title">
+        <Bg fx={fx} kit={kit} at="experience" />
+        <div className={s.inner}>
+          <p className={s.kicker}>The experience</p>
+          <h2 id="xp-title">Find your kind of game.</h2>
+          <ul className={s.xp}>{EXPERIENCE.map(([t, d]) => <li key={t}><strong>{t}</strong><span>{d}</span></li>)}</ul>
+          <div className={s.together}>
+            <div><h3>Better together.</h3><p>Pickleball is more than a sport. Come for the game, stay for the people: bring your regular group or show up to meet new ones.</p></div>
+            <ul className={s.stats}><li><strong>4</strong><span>USAPA standard courts</span></li><li><strong>16</strong><span>hours a day</span></li><li><strong>₱450</strong><span>starting rate, per hour</span></li></ul>
+          </div>
         </div>
       </section>
 
@@ -85,7 +124,7 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
         <div className={s.inner}>
           <p className={s.kicker}>Merch</p>
           <h2 id="merch-title">Wear the court.</h2>
-          <p className={s.lead}>Jerseys and tees in EKOURT blue and green are being designed. Concept drawings only, not on sale yet.</p>
+          <p className={s.lead}>Jerseys and tees with the EKOURT logo are being designed. Concept drawings only, not on sale yet.</p>
           <div className={s.merch}>
             <figure><Shirt jersey /><figcaption>Match jersey · concept</figcaption></figure>
             <figure><Shirt jersey={false} /><figcaption>Court tee · concept</figcaption></figure>
@@ -97,30 +136,34 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
         <Bg fx={fx} kit={kit} at="visit" />
         <div className={`${s.inner} ${s.visit}`}>
           <div>
-            <p className={s.kicker}>Plan your visit</p>
-            <h2 id="visit-title">See you on court.</h2>
+            <p className={s.kicker}>Find us</p>
+            <h2 id="visit-title">Find us. Meet us. Play with us.</h2>
             <ul className={s.facts}>
-              <li><strong>Where</strong><span>Lapu-Lapu City, Cebu</span></li>
-              <li><strong>Courts</strong><span>4 indoor pickleball courts</span></li>
-              <li><strong>Hours</strong><span>To confirm with EKOURT</span></li>
+              <li><strong>Where</strong><span>{ADDRESS}</span></li>
+              <li><strong>Desk</strong><span><a href="tel:+639992221998">{PHONE}</a></span></li>
+              <li><strong>Hours</strong><span>8am–12am daily</span></li>
+              <li><strong>The hall</strong><span>Covered courts · indoor acrylic · the mezzanine above the courts</span></li>
             </ul>
-            <a className={s.ghostDark} href={MAP} target="_blank" rel="noopener">Open in Google Maps</a>
+            <a className={s.ghostDark} href={MAP} target="_blank" rel="noopener">Get directions</a>
           </div>
           <Image className={s.signPhoto} src="/for/ekourt/sign.jpg" alt="The EKOURT Pickleball sign above the blue and green indoor courts" width={720} height={1280} sizes="(min-width: 800px) 360px, 90vw" />
+        </div>
+        <div className={`${s.inner} ${s.faq}`}>
+          <h3>Quick answers</h3>
+          {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </div>
       </section>
     </main>
 
     <footer className={s.footer} data-sport>
       <Bg fx={fx} kit={kit} at="footer" />
-      <PhLogoPlay mode={fx.footer} letters={["E", "K", "O", "U", "R", "T"]} className={s.play} lastClass={s.playLast} spin={false}
-        hint={fx.footer === "drag" ? "Pick up a letter and throw it" : fx.footer === "wave" ? "Make waves · click to splash" : "Push the letters around"} />
-      <p className={s.small}>Drive your Energy. Own your Balance. · Website concept by KRIV Agency</p>
+      <EkourtLogoPlay mode={fx.footer} hint={fx.footer === "drag" ? "Pick up a piece and throw it · the ball spins" : fx.footer === "wave" ? "Make waves · click to splash" : "Push the logo around · click the ball"} />
+      <p className={s.small}>Drive your Energy. Own your Balance. · {PHONE} · Website concept by KRIV Agency</p>
     </footer>
 
     {review && <details className={s.seedBar} aria-label="Randomizer seed">
       <summary><strong>fx {fx.seed}</strong> {fx.palette} · hero {fx.heroSide} · footer {fx.footer}</summary>
-      <span>{EK_SECTIONS.map((x) => `${x}: ${fx.layers ? fx.layers[x] : `${fx.rolls[x].objects}/${fx.rolls[x].motion}/${fx.rolls[x].touch}`}`).join(" · ")}</span>
+      <span>{EK_SECTIONS.map((x) => `${x}: ${fx.layers ? fx.layers[x] : `${fx.rolls[x].objects}/${fx.rolls[x].motion}/${fx.rolls[x].touch}`}`).join(" · ")}{fx.extra ? ` · highlights: ${fx.extra.highlights} · experience: ${fx.extra.experience}` : ""}</span>
       <nav>{[...EK_FX_CANDIDATES_5, ...EK_FX_CANDIDATES].map((n) => <a key={n} href={`?fx=${n}`}>{n}</a>)}<a href={`?fx=${fx.seed + 1}`}>next</a></nav>
     </details>}
   </div>;

@@ -8,7 +8,7 @@ export const SPORT_MOTIONS = ["bounce", "rally", "drift", "orbit", "knock"] as c
 export const SPORT_TOUCHES = ["hit", "follow", "tilt", "throw"] as const;              // how it answers the pointer or a finger
 // Generation 5 (calm, realistic): the arsenal layers rebuilt with small balls, plus orbit, merch and a single paddle rally (SportsArsenal.tsx).
 export const SPORT_FX = ["field", "rise", "trail", "net", "rings", "orbit", "merch", "rally",
-  "rack", "spin", "court", "stream", "rain", "bokeh", "lines", "shine", "pile", "wave"] as const; // second set: sports-fx-more.ts
+  "rack", "spin", "court", "stream", "rain", "bokeh", "lines", "shine", "pile", "wave", "atom"] as const; // second set: sports-fx-more.ts
 export const SPORT_KITS = ["pickleball", "tennis"] as const;                           // ball and bat drawings (merch is shared)
 
 export type SportObjects = (typeof SPORT_OBJECTS)[number];

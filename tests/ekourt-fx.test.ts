@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EK_BOOKING_5, EK_FX_CANDIDATES, EK_FX_CANDIDATES_5, EK_MERCH_5, EK_SECTIONS, ekourtFxFor, ekourtFxSeed } from "@/sections/ekourt/ekourt-fx";
+import { EK_BOOKING_5, EK_FX_CANDIDATES, EK_FX_CANDIDATES_5, EK_FX_PINNED, EK_MERCH_5, EK_SECTIONS, ekourtFxFor, ekourtFxSeed } from "@/sections/ekourt/ekourt-fx";
 import { SPORT_FX, SPORT_MOTIONS, SPORT_OBJECTS, SPORT_TOUCHES, rollSportSections, sportHint } from "@/sections/sports-fx";
 
 describe("EKOURT sports-object backgrounds", () => {
@@ -46,8 +46,8 @@ describe("EKOURT sports-object backgrounds", () => {
 
   it("honours ?fx= only outside production", () => {
     expect(ekourtFxSeed("123", true)).toBe(123);
-    expect(ekourtFxSeed("123", false)).toBe(EK_FX_CANDIDATES_5[0]);
-    expect(ekourtFxSeed("nope", true)).toBe(EK_FX_CANDIDATES_5[0]);
+    expect(ekourtFxSeed("123", false)).toBe(EK_FX_PINNED);
+    expect(ekourtFxSeed("nope", true)).toBe(EK_FX_PINNED);
   });
 
   it("is reusable for other sports pages with any section list", () => {
@@ -80,6 +80,14 @@ describe("EKOURT sports-object backgrounds", () => {
       expect(layers.flat()).toContain("merch"); // 800's merch band
       expect(layers.flat()).toContain("orbit"); // 930's booking direction
       expect(layers.flat().filter((x) => x === "rally").length).toBeLessThanOrEqual(1);
+    });
+
+    it("pins 3376 with atom courts, and the new sections never reuse a layer", () => {
+      expect(EK_FX_PINNED).toBe(3376);
+      const f = ekourtFxFor(3376);
+      expect(f.layers!.courts).toBe("atom");
+      const all = [...Object.values(f.layers!), ...Object.values(f.extra!)];
+      expect(new Set(all).size).toBe(all.length);
     });
 
     it("leaves older seeds on generation 4", () => {
