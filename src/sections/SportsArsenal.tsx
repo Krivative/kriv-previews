@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { animate, token } from "./PhBackdrop";
-import { drawBall, drawPaddle, drawShirt, floorShadow, loadPrint, putBall, type SportColors } from "./sports-draw";
+import { drawBall, drawPaddle, drawShirt, drawShirtCached, floorShadow, loadPrint, putBall, type SportColors } from "./sports-draw";
 import { sportRng, type SportFx, type SportKit } from "./sports-fx";
 import { atom, bokeh, court, fresh, lines, pile, rack, rain, shine, spin, stream, wave, type Env, type Fx, type P } from "./sports-fx-more";
 
@@ -223,7 +223,7 @@ function merch(seed: number): Fx {
     draw(c, e) {
       for (const s of shirts) {
         floorShadow(c, s.x + s.s * 0.06, s.y + s.s * 0.58, s.s * 0.5, 0, 0.2);
-        c.save(); c.translate(s.x, s.y); c.rotate(s.a); drawShirt(c, s.s, s.jersey, e.k, s.tint, e.label, e.word, e.print, e.sub); c.restore();
+        c.save(); c.translate(s.x, s.y); c.rotate(s.a); drawShirtCached(c, s.s, s.jersey, e.k, s.tint, e.label, e.word, e.print, e.sub); c.restore();
       }
       if (shot.x > -500) putBall(c, shot.x, shot.y, 8 * e.u, shot.a, e.k, e.dpr, e.tennis);
     },

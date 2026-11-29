@@ -11,7 +11,7 @@
 //   pile    a stacked heap of balls in the corner; the pointer pushes into it, a tap pops balls up; they settle back
 //   wave    two rows of balls riding a slow travelling wave; the pointer lifts the wave where it is
 
-import { drawShirt, floorShadow, putBall, type SportColors } from "./sports-draw";
+import { drawShirtCached as drawShirt, floorShadow, putBall, type SportColors } from "./sports-draw";
 import { sportRng } from "./sports-fx";
 
 export type P = { x: number; y: number; vx: number; vy: number; on: boolean; at: number; tap: boolean; tapX: number; tapY: number };

@@ -254,3 +254,24 @@ export function drawShirt(c: CanvasRenderingContext2D, S: number, jersey: boolea
   if (jersey) { c.font = `800 ${S * 0.15}px system-ui, Arial, sans-serif`; c.fillText(label, 0, 0.02 * S); c.fillStyle = "rgba(255,255,255,0.45)"; c.font = `700 ${S * 0.045}px system-ui, Arial, sans-serif`; c.fillText(word, 0, 0.13 * S); }
   else { c.font = `800 ${S * 0.085}px system-ui, Arial, sans-serif`; c.fillText(word, -0.1 * S, -0.2 * S, 0.3 * S); }
 }
+
+
+// Shirts are heavy to draw (sublimation dots, mesh, folds), so moving layers draw each one once into a cached image and then
+// only move it (Kriv, 29 Nov 2026: "the shirts feel laggy"). Size is rounded to 4 px; the cache refreshes when the print loads.
+const shirtCache = new Map<string, { img: HTMLCanvasElement; size: number }>();
+export function drawShirtCached(c: CanvasRenderingContext2D, S: number, jersey: boolean, k: SportColors, tint: number, label: string, word: string, print?: HTMLImageElement | null, sub = false) {
+  const dpr = Math.min(2, typeof devicePixelRatio === "number" ? devicePixelRatio : 1);
+  const SS = Math.max(8, Math.round(S / 4) * 4), ready = !!(print && print.complete && print.naturalWidth);
+  const key = [SS, jersey, tint % 3, sub, ready, dpr, k.court, k.ink, k.turf, k.spark].join("|");
+  let hit = shirtCache.get(key);
+  if (!hit) {
+    const size = SS * 1.25, img = document.createElement("canvas");
+    img.width = Math.ceil(size * dpr); img.height = Math.ceil(size * dpr);
+    const g = img.getContext("2d")!; g.scale(dpr, dpr); g.translate(size / 2, size / 2);
+    drawShirt(g, SS, jersey, k, tint, label, word, ready ? print : null, sub);
+    if (shirtCache.size > 120) shirtCache.clear();
+    shirtCache.set(key, (hit = { img, size }));
+  }
+  const scale = S / SS, d = hit.size * scale;
+  c.drawImage(hit.img, -d / 2, -d / 2, d, d);
+}

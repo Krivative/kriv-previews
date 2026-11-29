@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { animate, token } from "./PhBackdrop";
-import { drawBall, drawPaddle, drawRacket, drawShirt, floorShadow, loadPrint, type SportColors } from "./sports-draw";
+import { drawBall, drawPaddle, drawRacket, drawShirtCached, floorShadow, loadPrint, type SportColors } from "./sports-draw";
 import { sportRng, type SportKit, type SportMotion, type SportObjects, type SportTouch } from "./sports-fx";
 
 // A section background made of sports objects, drawn in code (no images): balls, paddles (or rackets) and the brand's
@@ -237,7 +237,7 @@ export function SportsLayer({ objects, motion, touch, kit = "pickleball", seed =
       } else {
         c.rotate(b.a); c.transform(1, b.lean * 0.25, 0, 1, 0, 0); c.scale(Math.max(0.25, Math.cos(b.lean * 1.15)) * b.lift, b.lift);
         if (b.kind === "bat") (kit === "tennis" ? drawRacket : drawPaddle)(c, b.s, k, b.tint);
-        else drawShirt(c, b.s, b.kind === "jersey", k, b.tint, label, word, printImg);
+        else drawShirtCached(c, b.s, b.kind === "jersey", k, b.tint, label, word, printImg);
       }
       c.restore();
     };
