@@ -10,8 +10,9 @@ import s from "./ekourt.module.css";
 
 // EKOURT concept site for the randomizer. Facts from EKOURT itself: www.ekourt.co (four covered courts, indoor acrylic surface,
 // 8am–12am daily, weekday ₱450 until 4pm / ₱500 after, weekend ₱500 / ₱550, address, desk phone, FAQ), the sign's tagline,
-// the soft opening date, and Kriv's word (29 Nov 2026): market the courts as USAPA standard, highlight reels as a perk.
-const FACTS = ["4 USAPA standard courts", "Indoor acrylic surface", "Open 8am–12am daily", "From ₱450 an hour", "Pusok, Lapu-Lapu City", "Drive your Energy. Own your Balance"];
+// the soft opening date, and Kriv's word (29 Nov 2026): USAPA standard courts (confirmed), and highlight reels as a perk you
+// get only at courts partnered with KRIV (EKOURT is the pilot).
+const FACTS = ["4 USAPA standard courts", "Your own highlight reel, only here", "Indoor acrylic surface", "Open 8am–12am daily", "From ₱450 an hour", "Pusok, Lapu-Lapu City", "Drive your Energy. Own your Balance"];
 const PHONE = "(0999) 222-1998";
 const ADDRESS = "Mactan Economic Zone 1, M.L. Quezon National Highway, Pusok, Lapu-Lapu City, 6015 Cebu";
 const FAQ = [
@@ -58,8 +59,8 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
         <div className={s.heroCopy}>
           <p className={s.kicker}>Play more. Connect more. Live more.</p>
           <h1 id="ek-title">Play at <em>EKOURT.</em></h1>
-          <p>Four USAPA standard courts under one roof in Lapu-Lapu City. Open 8am to 12am, from ₱450 an hour. Every game comes with your highlights.</p>
-          <div className={s.actions}><a className={s.pill} href="#booking">Book a court</a><a className={s.ghost} href="#highlights">See the highlights perk</a></div>
+          <p>Four USAPA standard courts under one roof in Lapu-Lapu City. Open 8am to 12am, from ₱450 an hour. And your own highlight reel, which no other court gives you.</p>
+          <div className={s.actions}><a className={s.pill} href="#booking">Book a court</a><a className={s.ghost} href="#highlights">Get your highlights</a></div>
         </div>
       </section>
       <PhMarquee items={FACTS} label="EKOURT at a glance" seconds={36} />
@@ -94,9 +95,11 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
       <section className={s.band} id="highlights" data-sport data-tone="ink" aria-labelledby="hl-title">
         <Bg fx={fx} kit={kit} at="highlights" />
         <div className={s.inner}>
-          <p className={s.kicker}>Your perk for playing here</p>
-          <h2 id="hl-title">Every game, a highlight.</h2>
-          <p className={s.lead}>Play at EKOURT and walk away with your best rallies cut into reels, called play by play. Made from footage shot on our courts.</p>
+          {/* Kriv, 29 Nov 2026: highlights are a unique experience, only at courts partnered with KRIV; EKOURT is the pilot.
+              Customer copy sells the exclusivity without naming the agency. */}
+          <p className={s.kicker}>Only at EKOURT</p>
+          <h2 id="hl-title">Your own highlight reel.</h2>
+          <p className={s.lead}>Play here and walk away starring in your own reel: your best rallies cut together and called play by play, like the pros get. It&apos;s an experience you won&apos;t find at other courts.</p>
           <div className={s.reels}>
             {REELS.map(([f, t]) => <figure key={f}><video src={`/for/ekourt/reels/${f}.mp4`} poster={`/for/ekourt/reels/${f}.jpg`} controls playsInline preload="none" /><figcaption>{t}</figcaption></figure>)}
           </div>
