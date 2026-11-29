@@ -37,7 +37,8 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
 
     <main id="top">
       <section className={s.hero} data-sport data-side={fx.heroSide} aria-labelledby="ek-title">
-        <Image className={s.heroPhoto} src="/for/ekourt/court.jpg" alt="" fill priority sizes="100vw" />
+        {/* EKOURT's own footage (clip 233540): doubles in play, ball in the air, every court busy. The earlier wide venue photo (court.jpg) is kept for later sections. */}
+        <Image className={s.heroPhoto} src="/for/ekourt/hero-play.jpg" alt="Players mid-rally on the EKOURT indoor courts" fill priority sizes="100vw" />
         <Bg fx={fx} kit={kit} at="hero" />
         <div className={s.heroCopy}>
           <p className={s.kicker}>Indoor pickleball · Lapu-Lapu City</p>

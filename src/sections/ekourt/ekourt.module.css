@@ -35,7 +35,8 @@
 .hint { position: absolute; right: 12px; bottom: 10px; z-index: 1; padding: 4px 9px; border-radius: 999px; background: #0d141899; color: #fff; font: 700 .66rem/1.3 "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; pointer-events: none; }
 
 .hero { min-height: min(86vh, 720px); display: grid; align-items: end; padding: clamp(28px, 6vw, 72px) var(--gutter); background: #0d1b20; color: #fff; }
-.heroPhoto { object-fit: cover; object-position: 50% 52%; z-index: -2; }
+.heroPhoto { object-fit: cover; object-position: 50% 56%; z-index: -2; }
+@media (max-width: 719px) { .heroPhoto { height: 64% !important; object-position: 50% 70%; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); } } /* phones: the rally sits above the copy, not behind it */
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0a161dfa 4%, #0d1b23e0 30%, #13252d70 60%, #0000 90%); }
 .hero[data-side="right"]::before { background: linear-gradient(270deg, #0a161dfa 4%, #0d1b23e0 30%, #13252d70 60%, #0000 90%); }
 .hero[data-side="right"] { justify-items: end; text-align: right; }
