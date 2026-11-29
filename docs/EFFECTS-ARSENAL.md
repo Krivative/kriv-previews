@@ -245,12 +245,12 @@ Checklist addition: **9. Backgrounds**: no flat `background: <colour>` anywhere;
 
 
 ## 29 Nov 2026 additions (EKOURT 3376 refined)
-- **atom** layer (): balls as nuclei joined by double bonds, small balls orbiting on tilted rings in depth;
+- **atom** layer (`sports-fx-more.ts`): balls as nuclei joined by double bonds, small balls orbiting on tilted rings in depth;
   the nucleus nearest the pointer leans toward it and its electrons speed up; a tap excites an atom (bigger rings, then
   settles). Placed in open space (beside the heading, below the content). Kriv: "more atom like connections".
-- **Logo play with vector parts** (  + ): any real logo, split into pieces placed in % of the logo box,
+- **Logo play with vector parts** (`PhLogoPlay` `parts` + `partStyles`): any real logo, split into pieces placed in % of the logo box,
   plays like the letters (repel / wave / drag; the last piece spins). EKOURT: E, K, "urt" and the ball, traced locally
-  from the PNG (, script in KRIV Brain ).
-- **Court-surface band** (): the court itself as a background (acrylic blue in a green surround, painted
+  from the PNG (`src/sections/ekourt/ekourt-logo-vector.ts`, script in KRIV Brain `outputs/ekourt/brand/vectorize.cjs`).
+- **Court-surface band** (`data-tone="acrylic"` in `ekourt.module.css`): the court itself as a background (acrylic blue in a green surround, painted
   lines, gym light, grain). **Pickleball cursor**: the logo's ball as the pointer, with a blue ring on links and controls.
-- Per-seed refinements live in ; new sections take layers the seed does not use yet ().
+- Per-seed refinements live in `EK_OVERRIDES`; new sections take layers the seed does not use yet (`extra`).
