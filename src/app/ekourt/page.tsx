@@ -3,6 +3,7 @@ import { EkourtSite } from "@/sections/ekourt/EkourtSite";
 import { ekourtCourtsBg, ekourtFxFor, ekourtFxSeed } from "@/sections/ekourt/ekourt-fx";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://kriv.agency"),
   title: "EKOURT Pickleball | Website concept by KRIV",
   description: "Four indoor pickleball courts in Lapu-Lapu City. Website concept by KRIV Agency.",
   robots: { index: false, follow: false },
