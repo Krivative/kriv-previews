@@ -1,0 +1,309 @@
+/* EKOURT concept (randomizer site). Palette from the EKOURT booking demo (Codex, 28 Nov 2026: matched to the sign). */
+.page {
+  --ink: #131e24; --paper: #f3f7f5; --court: #194e93; --turf: #365f2b; --spark: #a5d77a; --green: #68a63b;
+  --ball: #86c04a; --ball-light: #dcf6ab; --ball-dark: #4b7f2a;
+  --muted: #44565d; --line: #c6d5d3; --care: var(--green); --subtle: #44565d;
+  --body: "Aptos", "Segoe UI", Arial, sans-serif; --display: var(--body); --gutter: clamp(16px, 4vw, 48px);
+  --bg-paper: #f3f7f5; --bg-ink: #111b21; --bg-turf: #e4efdc; --alpha-paper: .42; --alpha-ink: .68; --alpha-turf: .55;
+  min-height: 100vh; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--body); overflow-x: clip;
+}
+.page[data-palette="night"] { --bg-paper: #e9eef0; --bg-ink: #0b1418; --bg-turf: #0f2418; --alpha-turf: .5; }
+.page[data-palette="turf"] { --bg-paper: #eef5ea; --bg-ink: #13301f; --bg-turf: #d7ead0; --court: #1d5aa6; }
+.page h1, .page h2, .page p { margin: 0; }
+.page a { color: inherit; }
+.page :focus-visible { outline: 3px solid var(--court); outline-offset: 3px; }
+
+.banner { padding: 6px var(--gutter); background: var(--ink); color: #dfe9e4; font-size: .74rem; text-align: center; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px var(--gutter); background: #0d1418; color: #fff; }
+.brand { display: block; line-height: 0; }
+.brand img { width: auto; height: 46px; border-radius: 6px; }
+.top nav { display: flex; align-items: center; gap: 18px; font-size: .94rem; font-weight: 700; }
+.top nav a:not(.pill) { text-decoration: none; }
+.top nav a:not(.pill):hover { text-decoration: underline; }
+@media (max-width: 520px) { .top nav a:not(.pill) { display: none; } }
+
+.pill, .ghost, .ghostDark { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 20px; border-radius: 999px; font-weight: 800; text-decoration: none; }
+.pill { background: var(--green); color: #0c1a10; border: 1px solid #376525; }
+.pill:hover { background: var(--spark); }
+.ghost { border: 1px solid #ffffffaa; color: #fff; }
+.ghost:hover { background: #ffffff1f; }
+.ghostDark { border: 1px solid currentColor; margin-top: 18px; }
+
+/* every section that gets a background: the canvas sits under the content and never takes clicks */
+.page [data-sport] { position: relative; isolation: isolate; overflow: hidden; }
+.layer { z-index: 0; }
+.hint { position: absolute; right: 12px; bottom: 10px; z-index: 1; padding: 4px 9px; border-radius: 999px; background: #0d141899; color: #fff; font: 700 .66rem/1.3 "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; pointer-events: none; }
+
+.hero { min-height: min(86vh, 720px); display: grid; align-items: end; padding: clamp(28px, 6vw, 72px) var(--gutter); background: #0d1b20; color: #fff; }
+.heroPhoto { object-fit: cover; object-position: 50% 56%; z-index: -2; }
+@media (max-width: 719px) { .heroPhoto { height: 64% !important; object-position: 50% 70%; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); } } /* phones: the rally sits above the copy, not behind it */
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0a161dfa 4%, #0d1b23e0 30%, #13252d70 60%, #0000 90%); }
+.hero[data-side="right"]::before { background: linear-gradient(270deg, #0a161dfa 4%, #0d1b23e0 30%, #13252d70 60%, #0000 90%); }
+.hero[data-side="right"] { justify-items: end; text-align: right; }
+.hero .layer { opacity: .9; }
+.heroCopy { position: relative; z-index: 1; max-width: 640px; }
+.hero h1 { font-size: clamp(3rem, 10vw, 7rem); line-height: .86; letter-spacing: -.075em; font-weight: 950; }
+.hero h1 em { color: var(--spark); }
+.heroCopy > p:not(.kicker) { margin-block: 18px 22px; max-width: 34ch; font-size: 1.08rem; font-weight: 550; color: #eef4f1; }
+.hero[data-side="right"] .heroCopy > p:not(.kicker) { margin-left: auto; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero[data-side="right"] .actions { justify-content: flex-end; }
+@media (max-width: 719px) { .hero::before, .hero[data-side="right"]::before { background: linear-gradient(0deg, #0c132cf5 8%, #0d1741c8 40%, #12253040 80%); } .hero[data-side="right"] { justify-items: start; text-align: left; } .hero[data-side="right"] .actions { justify-content: flex-start; } .hero[data-side="right"] .heroCopy > p:not(.kicker) { margin-left: 0; } }
+
+.kicker { margin-bottom: 10px !important; font-size: .78rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; color: var(--court); }
+.hero .kicker, .band[data-tone="ink"] .kicker { color: var(--spark); }
+
+.band { padding: clamp(56px, 9vw, 110px) var(--gutter); }
+.band[data-tone="paper"] { background: var(--bg-paper); }
+.band[data-tone="paper"] .layer { opacity: var(--alpha-paper); }
+.band[data-tone="ink"] { background: var(--bg-ink); color: #fff; }
+.band[data-tone="ink"] .layer { opacity: var(--alpha-ink); }
+.band[data-tone="turf"] { background: var(--bg-turf); }
+.band[data-tone="turf"] .layer { opacity: var(--alpha-turf); }
+.page[data-palette="night"] .band[data-tone="turf"] { color: #fff; }
+.page[data-palette="night"] .band[data-tone="turf"] .kicker { color: var(--spark); }
+.inner { position: relative; z-index: 1; max-width: 1080px; margin-inline: auto; }
+.band h2 { font-size: clamp(2rem, 5.4vw, 3.6rem); line-height: 1; letter-spacing: -.055em; font-weight: 900; max-width: 16ch; }
+.lead { margin-top: 14px !important; max-width: 52ch; color: var(--muted); font-size: 1.05rem; }
+.band[data-tone="ink"] .lead, .page[data-palette="night"] .band[data-tone="turf"] .lead { color: #cfdbd6; }
+
+.courts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
+.courts li { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: #ffffffe6; backdrop-filter: blur(3px); }
+.courts small { color: var(--muted); }
+.court { display: block; aspect-ratio: 2 / 1; border-radius: 6px; background: linear-gradient(90deg, transparent 49.4%, #fff 49.4% 50.6%, transparent 50.6%), linear-gradient(90deg, transparent 34%, #ffffffaa 34% 34.8%, transparent 34.8% 65.2%, #ffffffaa 65.2% 66%, transparent 66%), var(--court); box-shadow: 0 0 0 7px var(--turf); margin: 7px 7px 10px; }
+
+.steps { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin: 28px 0; padding: 0; list-style: none; }
+.steps li { counter-increment: s; display: grid; gap: 4px; padding: 16px; border-radius: 18px; background: #ffffff12; border: 1px solid #ffffff2a; backdrop-filter: blur(4px); }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--spark); color: var(--ink); font-weight: 900; }
+.steps span { color: #cfdbd6; font-size: .94rem; }
+
+.merch { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 28px; }
+.merch figure { margin: 0; padding: 18px 18px 12px; border-radius: 22px; background: #ffffffd9; border: 1px solid var(--line); text-align: center; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.merch figure:hover { transform: rotate(-3deg) translateY(-4px); }
+.merch figcaption { margin-top: 6px; font-size: .86rem; font-weight: 750; color: var(--ink); }
+.shirt { display: block; width: 170px; height: 170px; }
+
+.visit { display: grid; gap: 24px; align-items: center; }
+@media (min-width: 800px) { .visit { grid-template-columns: 1.2fr 1fr; } }
+.facts { display: grid; gap: 0; margin: 22px 0 0; padding: 0; list-style: none; max-width: 460px; }
+.facts li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.facts strong { min-width: 80px; }
+.signPhoto { width: 100%; max-width: 360px; height: auto; max-height: 460px; object-fit: cover; object-position: 50% 44%; border-radius: 22px; justify-self: center; }
+
+.footer { padding: clamp(40px, 7vw, 80px) var(--gutter) 28px; background: var(--bg-ink); color: #fff; text-align: center; }
+.footer .layer { opacity: .5; }
+.play { position: relative; z-index: 1; justify-content: center; margin: 0 auto !important; font: 950 clamp(3.6rem, 17vw, 13rem)/.85 var(--body) !important; letter-spacing: -.06em; color: #fff; }
+.play span:nth-child(1) { color: #4f8fe8; font-style: italic; }
+.play span:nth-child(3) { color: var(--green); }
+.playLast { color: #fff; }
+.footer p:not(.play) { position: relative; z-index: 1; }
+.small { margin-top: 18px !important; font-size: .82rem; color: #b9c8c2; }
+
+.seedBar { position: fixed; left: 10px; bottom: 10px; z-index: 50; max-width: min(560px, calc(100% - 20px)); padding: 9px 12px; border-radius: 12px; background: #0d1418ee; color: #e8f0ec; font: 600 .7rem/1.45 "Courier New", monospace; }
+.seedBar summary { cursor: pointer; }
+.seedBar span { display: block; margin-top: 4px; opacity: .8; }
+.seedBar nav { display: flex; gap: 10px; margin-top: 4px; }
+.seedBar a { color: var(--spark); }
+
+@media (prefers-reduced-motion: reduce) { .merch figure { transition: none; } .merch figure:hover { transform: none; } }
+
+/* readability: a soft halo in the band's own colour behind the words, so any roll can pass under them */
+.band[data-tone="paper"] .inner > :is(h2, p), .band[data-tone="paper"] .facts { text-shadow: 0 0 10px var(--bg-paper), 0 0 18px var(--bg-paper), 0 0 2px var(--bg-paper); }
+.band[data-tone="turf"] .inner > :is(h2, p) { text-shadow: 0 0 10px var(--bg-turf), 0 0 18px var(--bg-turf), 0 0 2px var(--bg-turf); }
+.band[data-tone="ink"] .inner > :is(h2, p), .footer .small { text-shadow: 0 0 10px var(--bg-ink), 0 0 18px var(--bg-ink); }
+
+/* generation 5: calm and realistic. Objects are fewer and small, so they show at near full strength; the merch band is
+   always the deep green Kriv liked on 800, the booking band stays ink (930's direction). */
+.page[data-gen="5"] { --alpha-paper: .8; --alpha-ink: .9; --alpha-turf: .95; --bg-turf: #0f2418; --bg-ink: #111b21; }
+.page[data-palette="night"][data-gen="5"] { --bg-ink: #0b1418; }
+.page[data-palette="turf"][data-gen="5"] { --bg-turf: #10301d; }
+.page[data-gen="5"] .band[data-tone="turf"] { color: #fff; }
+.page[data-gen="5"] .band[data-tone="turf"] .kicker { color: var(--spark); }
+.page[data-gen="5"] .band[data-tone="turf"] .lead { color: #cfdbd6; }
+.page[data-gen="5"] .band[data-tone="turf"] .inner > :is(h2, p) { text-shadow: 0 0 10px var(--bg-turf), 0 0 18px var(--bg-turf); }
+.page[data-gen="5"] .merch figure { background: linear-gradient(160deg, #f6f8f7, #dfe7e3); border-color: #ffffff30; box-shadow: 0 18px 40px #00000040; }
+.page[data-gen="5"] .hero .layer { opacity: .95; }
+.page[data-gen="5"] .footer .layer { opacity: .85; }
+/* line colour for the effects' cords, rings and trails: dark on light bands, light on dark ones */
+.hero, .band[data-tone="ink"], .footer { --fx-line: #f3f7f5; }
+.band[data-tone="paper"] { --fx-line: #131e24; }
+.band[data-tone="turf"] { --fx-line: #131e24; }
+.page[data-gen="5"] .band[data-tone="turf"], .page[data-palette="night"] .band[data-tone="turf"] { --fx-line: #f3f7f5; }
+
+/* Kriv, 29 Nov 2026: "no plain color backgrounds as a rule for all future websites". Every surface gets light and
+   texture under its effects (the canvas is still with reduced motion and paused off screen, so the base carries the look):
+   gym-light pools from above, a court-colour glow, and fine grain (black specks on light bands, white on dark ones). */
+.page {
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background: var(--grain-dark), radial-gradient(ellipse 80% 50% at 50% 0%, #ffffff, transparent 70%), linear-gradient(180deg, var(--paper), #e3ebe7);
+}
+.banner { background: var(--grain-light), linear-gradient(90deg, #0b1216, #17262e 50%, #0b1216); }
+.top { background: var(--grain-light), radial-gradient(ellipse 50% 140% at 12% 0%, #22343d, transparent 70%), radial-gradient(ellipse 40% 120% at 92% 100%, color-mix(in srgb, var(--court) 30%, transparent), transparent 70%), linear-gradient(180deg, #111a1f, #0a1115); }
+.page [data-tone="line"] { background: var(--grain-dark), linear-gradient(90deg, color-mix(in srgb, var(--bg-paper) 90%, var(--court)), var(--bg-paper) 30% 70%, color-mix(in srgb, var(--bg-paper) 90%, var(--turf))); }
+.page [data-tone="big"] { background: var(--grain-dark), linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg-paper) 70%, var(--spark))); }
+.band[data-tone="paper"] { background: var(--grain-dark), radial-gradient(ellipse 60% 70% at 10% 0%, #ffffffe6, transparent 70%), radial-gradient(ellipse 55% 60% at 95% 100%, color-mix(in srgb, var(--court) 12%, transparent), transparent 75%), linear-gradient(170deg, var(--bg-paper), color-mix(in srgb, var(--bg-paper) 88%, var(--turf))); }
+.band[data-tone="ink"] { background: var(--grain-light), radial-gradient(ellipse 50% 60% at 18% -5%, #2c414c, transparent 70%), radial-gradient(ellipse 45% 55% at 85% 0%, #22343e, transparent 70%), radial-gradient(ellipse 60% 70% at 70% 110%, color-mix(in srgb, var(--court) 35%, transparent), transparent 70%), var(--bg-ink); }
+.band[data-tone="turf"] { background: var(--grain-dark), radial-gradient(ellipse 55% 65% at 15% 0%, #ffffffb3, transparent 70%), repeating-linear-gradient(135deg, #0000 0 6px, #00000008 6px 7px), radial-gradient(ellipse 60% 70% at 90% 100%, color-mix(in srgb, var(--turf) 22%, transparent), transparent 70%), var(--bg-turf); }
+.page[data-palette="night"] .band[data-tone="turf"], .page[data-gen="5"] .band[data-tone="turf"] { background: var(--grain-light), radial-gradient(ellipse 55% 65% at 15% -5%, #2f5a3a, transparent 70%), repeating-linear-gradient(135deg, #0000 0 6px, #ffffff06 6px 7px), radial-gradient(ellipse 60% 70% at 90% 110%, color-mix(in srgb, var(--court) 28%, transparent), transparent 70%), var(--bg-turf); }
+.footer { background: var(--grain-light), radial-gradient(ellipse 45% 70% at 50% 35%, color-mix(in srgb, var(--court) 30%, transparent), transparent 70%), radial-gradient(ellipse 70% 50% at 50% 110%, color-mix(in srgb, var(--turf) 45%, transparent), transparent 70%), var(--bg-ink); }
+.courts li { background: var(--grain-dark), linear-gradient(170deg, #ffffffee, #eef3f0e6); }
+.page[data-gen="5"] .merch figure, .merch figure { background: var(--grain-dark), radial-gradient(ellipse 80% 60% at 50% 0%, #ffffff, transparent 75%), linear-gradient(160deg, #f6f8f7, #dbe4df); }
+.steps li { background: var(--grain-light), linear-gradient(160deg, #ffffff18, #ffffff08); }
+@media (max-width: 699px) { .page[data-gen="5"] .band[data-tone="turf"] { padding-bottom: 150px; } }
+
+/* EKOURT's official logo and its colours (Kriv, 29 Nov 2026): electric blue #0a6cf5 and neon lime #c6f51a from the logo.
+   Accents, buttons and every pickleball drawn in the effects take the logo's lime; the court surface keeps its real blue. */
+.page { --brand-blue: #0a6cf5; --brand-lime: #c6f51a; --spark: #c6f51a; --green: #b5e617; --ball: #c6f51a; --ball-light: #f4fb8a; --ball-dark: #6c8a0c; }
+.brand img { width: auto; height: 44px; border-radius: 0; filter: drop-shadow(0 2px 6px #00000066); }
+@media (max-width: 520px) { .brand img { height: 34px; } }
+.pill { background: linear-gradient(180deg, #d4fa3a, var(--brand-lime)); color: #10180a; border-color: #8fb312; }
+.pill:hover { background: linear-gradient(180deg, #e4fd6e, #d2f83a); }
+.kicker { color: var(--brand-blue); }
+.hero h1 em { color: var(--brand-lime); }
+.play span:nth-child(1) { color: var(--brand-blue); }
+.play span:nth-child(3) { color: var(--brand-lime); }
+
+/* ---------- 29 Nov 2026 round: 3376 refined, ekourt.co facts, booking, highlights, vector logo footer, ball cursor ---------- */
+
+/* the pickleball cursor (the logo's ball); links and controls get the ball with a blue ring */
+/* Kriv, 29 Nov 2026: a bigger realistic pickleball wrapped in a teardrop that tapers to the pointer tip (the hotspot) */
+.page { cursor: url("/for/ekourt/cursor-ball.png") 3 3, auto; cursor: -webkit-image-set(url("/for/ekourt/cursor-ball.png") 1x, url("/for/ekourt/cursor-ball@2x.png") 2x) 3 3, auto; }
+.page :is(a, button, summary, label, select, video) { cursor: url("/for/ekourt/cursor-ball-hover.png") 3 3, pointer; cursor: -webkit-image-set(url("/for/ekourt/cursor-ball-hover.png") 1x, url("/for/ekourt/cursor-ball-hover@2x.png") 2x) 3 3, pointer; }
+.page :is(input[type=text], input:not([type])) { cursor: text; }
+
+/* the courts band: the court itself as the background (acrylic blue in a green surround, painted lines, gym light, grain) */
+.band[data-tone="acrylic"] {
+  --fx-line: #f3f7f5; color: #fff;
+  background:
+    var(--grain-light),
+    radial-gradient(ellipse 55% 60% at 20% -10%, #ffffff30, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 85% 0%, #ffffff1c, transparent 70%),
+    linear-gradient(90deg, transparent calc(50% - 1px), #ffffff2e calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(180deg, transparent 31.5%, #ffffff26 31.5% 32%, transparent 32% 68%, #ffffff26 68% 68.5%, transparent 68.5%),
+    linear-gradient(90deg, #2c6a34 0 4%, transparent 4% 96%, #2c6a34 96%),
+    linear-gradient(180deg, #2c6a34 0 6%, transparent 6% 94%, #2c6a34 94%),
+    repeating-linear-gradient(115deg, #ffffff05 0 2px, transparent 2px 5px),
+    linear-gradient(160deg, #1d5aa8, #17488a 55%, #123a70);
+}
+.band[data-tone="acrylic"] .layer { opacity: .95; }
+.band[data-tone="acrylic"] .kicker { color: var(--brand-lime); }
+.band[data-tone="acrylic"] .lead { color: #dbe7f5; }
+.band[data-tone="acrylic"] .inner > :is(h2, p) { text-shadow: 0 2px 18px #0b2a52cc; }
+.band[data-tone="acrylic"] .courts li { background: var(--grain-dark), linear-gradient(170deg, #ffffffee, #eaf1f8e8); color: var(--ink); }
+.rates { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+.rates li { display: grid; gap: 2px; padding: 10px 14px; border-radius: 14px; background: #0b2a5299; border: 1px solid #ffffff33; backdrop-filter: blur(4px); }
+.rates strong { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--brand-lime); }
+
+/* booking widget */
+.booker { margin-top: 26px; color: #fff; }
+.bookCols { display: grid; gap: 16px; }
+@media (min-width: 980px) { .bookCols { grid-template-columns: 1fr 320px; align-items: start; } }
+.bookMain, .summary, .mine { padding: 18px; border-radius: 20px; background: var(--grain-light), linear-gradient(160deg, #ffffff16, #ffffff08); border: 1px solid #ffffff26; backdrop-filter: blur(6px); }
+.courtPick { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 0 0 16px; padding: 0; border: 0; }
+.courtPick legend, .slotsHead, .calHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; font-weight: 800; }
+.courtPick legend small, .slotsHead small, .calHead small { font-weight: 500; color: #cfdbd6; font-size: .82rem; }
+.courtPick button, .calGrid button, .slotGrid button { border: 1px solid #ffffff30; background: #ffffff10; color: #fff; border-radius: 12px; }
+.courtPick button { display: grid; gap: 2px; padding: 10px 12px; text-align: left; min-height: 56px; }
+.courtPick button small { color: #cfdbd6; font-size: .78rem; }
+.courtPick button[aria-pressed="true"], .calGrid button[aria-pressed="true"], .slotGrid button[aria-pressed="true"] { background: linear-gradient(180deg, #d4fa3a, var(--brand-lime)); color: #10180a; border-color: #8fb312; }
+.courtPick button[aria-pressed="true"] small, .slotGrid button[aria-pressed="true"] small { color: #33440a; }
+.cal { margin-bottom: 16px; }
+.calNav { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-weight: 700; }
+.calNav button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #ffffff40; background: #ffffff10; color: #fff; font-size: 1.2rem; }
+.calNav button:disabled { opacity: .35; }
+.calGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.calDow { text-align: center; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #cfdbd6; }
+.calGrid button { min-height: 40px; font-weight: 700; }
+.calGrid button:disabled { opacity: .3; }
+.calGrid button[data-today] { box-shadow: inset 0 0 0 2px var(--brand-blue); }
+.slotGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.slotGrid button { display: grid; gap: 1px; padding: 7px 6px; min-height: 52px; }
+.slotGrid button small { font-size: .74rem; color: #cfdbd6; }
+.slotGrid button[data-busy] { background: repeating-linear-gradient(135deg, #ffffff08 0 6px, #ffffff14 6px 12px); color: #aab7b2; }
+.slotGrid button:disabled { opacity: .4; }
+.bookNote { margin-top: 10px !important; font-size: .9rem; color: #dbe7e2; min-height: 1.4em; }
+.summary h3, .mine h3 { margin: 0 0 10px; font-size: 1.15rem; }
+.summary dl { display: grid; gap: 6px; margin: 0 0 12px; }
+.summary dl div { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid #ffffff1f; }
+.summary dt { color: #cfdbd6; }
+.summary dd { margin: 0; text-align: right; font-weight: 700; }
+.sumTotal dd { font-size: 1.2rem; color: var(--brand-lime); }
+.field { display: grid; gap: 4px; margin: 10px 0; font-weight: 700; font-size: .9rem; }
+.field input { min-height: 46px; border-radius: 10px; border: 1px solid #ffffff40; background: #0d151acc; color: #fff; padding: 8px 10px; font: inherit; }
+.summary .pill, .payActions .pill { width: 100%; margin-top: 6px; border: 0; }
+.summary .pill:disabled { opacity: .45; }
+.tiny { margin-top: 8px !important; font-size: .78rem; color: #b9c8c2; }
+.payPick { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; border: 0; }
+.payPick legend { font-weight: 800; margin-bottom: 6px; }
+.payPick label { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; border: 1px solid #ffffff26; background: #ffffff0c; }
+.payPick label:has(input:checked) { border-color: var(--brand-lime); background: #c6f51a1a; }
+.payPick span { display: grid; }
+.payPick small { color: #cfdbd6; font-size: .78rem; font-weight: 500; }
+.qr { display: grid; gap: 6px; }
+.qrBox { display: grid; place-items: center; aspect-ratio: 1; width: 150px; border-radius: 14px; background: repeating-conic-gradient(#131e24 0 25%, #f3f7f5 0 50%) 0 0 / 18px 18px; color: #131e24; font-weight: 900; text-align: center; box-shadow: inset 0 0 0 10px #f3f7f5; }
+.qrBox small { display: block; font-size: .62rem; font-weight: 700; background: #f3f7f5; padding: 2px 4px; }
+.receipt { width: 100%; max-height: 160px; object-fit: contain; border-radius: 10px; border: 1px solid #ffffff30; }
+.payActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.payActions .ghostDark { margin-top: 6px; }
+.done { margin: 0 0 8px !important; font-weight: 800; color: var(--brand-lime); }
+.mine { margin-top: 16px; }
+.mine ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mine li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #ffffff0c; }
+.mine li small { display: block; color: #cfdbd6; font-size: .8rem; }
+.mine .ghostDark, .summary .ghostDark { margin-top: 0; color: #fff; }
+.memberTag { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--brand-lime); color: #10180a; font-size: .72rem; }
+.adminDlg { width: min(1100px, calc(100% - 20px)); height: min(860px, calc(100dvh - 30px)); padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #f3f7f5; }
+.adminDlg::backdrop { background: #0a1115cc; backdrop-filter: blur(3px); }
+.adminDlg iframe { width: 100%; height: 100%; border: 0; }
+.dlgClose { position: absolute; right: 10px; top: 10px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #131e24; color: #fff; font-size: 1.4rem; }
+
+/* highlights perk */
+.reels { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 24px; max-width: 820px; }
+.reels figure { margin: 0; padding: 8px; border-radius: 20px; background: var(--grain-light), linear-gradient(160deg, #ffffff1c, #ffffff08); border: 1px solid #ffffff26; }
+.reels video { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; background: #0b1418; object-fit: cover; }
+.reels figcaption { margin-top: 8px; font-weight: 800; }
+
+/* experience */
+.xp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+.xp li { display: grid; gap: 4px; padding: 16px; border-radius: 18px; background: var(--grain-dark), linear-gradient(170deg, #ffffffee, #eef3f0e0); border: 1px solid var(--line); }
+.xp span { color: var(--muted); }
+.together { display: grid; gap: 18px; margin-top: 26px; align-items: center; }
+@media (min-width: 860px) { .together { grid-template-columns: 1.2fr 1fr; } }
+.together h3 { margin: 0 0 6px; font-size: 1.6rem; letter-spacing: -.03em; }
+.together p { color: var(--muted); max-width: 50ch; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.stats li { display: grid; padding: 14px; border-radius: 16px; background: var(--grain-light), linear-gradient(160deg, #1b2a33, #0e171c); color: #fff; }
+.stats strong { font-size: clamp(1.6rem, 4vw, 2.4rem); color: var(--brand-lime); line-height: 1; }
+.stats span { font-size: .8rem; color: #cfdbd6; }
+
+/* find us + FAQ */
+.facts a { color: var(--brand-blue); font-weight: 700; }
+.faq { margin-top: 30px; }
+.faq h3 { margin: 0 0 8px; font-size: 1.3rem; }
+.faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.faq summary { font-weight: 800; }
+.faq details p { margin-top: 6px !important; color: var(--muted); max-width: 60ch; }
+
+/* the vector logo footer: pieces placed where they sit in the logo, each one plays */
+.footer .logoPlay { position: relative; z-index: 1; display: block !important; width: min(900px, 90vw); aspect-ratio: 2000 / 584; margin: 0 auto !important; font-size: 1rem !important; }
+.footer .logoPlay > span { display: block; transform-origin: 50% 50%; filter: drop-shadow(0 6px 14px #00000059); }
+.footer .logoPlay svg { display: block; overflow: visible; }
+.logoBall { z-index: 2; }
+
+/* the highlights band: a stage light on the reels so it reads apart from the booking band above */
+.band[id="highlights"] { background: var(--grain-light), radial-gradient(ellipse 45% 55% at 30% 45%, #0a6cf54d, transparent 70%), radial-gradient(ellipse 35% 45% at 80% 100%, #c6f51a26, transparent 70%), linear-gradient(180deg, #0a1520, #060c11); }
+
+/* court cards: the court drawn to the USA Pickleball layout */
+.courtArt { display: block; width: calc(100% + 0px); aspect-ratio: 50 / 26; border-radius: 8px; margin-bottom: 8px; }
+
+/* merch band on its sublimation print: white copy, cards lifted off the print */
+.band[data-print] { color: #fff; --fx-line: #f3f7f5; }
+.band[data-print] .kicker { color: var(--brand-lime); }
+.band[data-print] .lead { color: #d6e4f7; }
+.band[data-print] .inner > :is(h2, p) { text-shadow: 0 2px 18px #05090dcc; }
+.band[data-print] .merch figure { background: var(--grain-dark), radial-gradient(ellipse 80% 60% at 50% 0%, #ffffff, transparent 75%), linear-gradient(160deg, #f6f8f7, #dbe4df); box-shadow: 0 22px 50px #00000070; }
+
+/* photo merch cards */
+.shirtPhoto { display: block; width: 190px; height: 190px; object-fit: contain; filter: drop-shadow(0 12px 18px #0000004d); }
+.band[data-print] .merch figure { padding: 14px 14px 10px; }

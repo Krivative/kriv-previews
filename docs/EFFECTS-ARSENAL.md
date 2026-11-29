@@ -138,3 +138,119 @@ Pinning 514 on PCO removed nothing: every item below stays in code and in its po
 | Whole-site traits | layout (split / centred / stacked + shortcuts), section order, headline, two extra section layers | PCO `pco-fx.ts`, `PcoFamily.tsx` |
 | Graphics | code-drawn subjects (braces, implant, crown, plan) in line / glass / blueprint | `PcoArt.tsx` |
 | Photos with effects | annotated photo, collage, x-ray card, lit steps, photo parallax, "Illustrative photo" labels | `PcoFamily.tsx`, `pco.module.css` |
+| Sports layers, gen 4 | objects balls / paddles / merch / mix × motion bounce / rally / drift / orbit / knock × touch hit / follow / tilt / throw; kits pickleball, tennis | `SportsLayer.tsx`, `sports-fx.ts` |
+
+
+## Generation 4: sports objects (29 Nov 2026, EKOURT Pickleball)
+
+Kriv: every section of the EKOURT site rolls its own interactive background built from pickleball things (paddles, balls,
+EKOURT merch), and no two sections roll the same. Built so any sports client can reuse it.
+
+### Sports layer (`src/sections/SportsLayer.tsx`, pools in `src/sections/sports-fx.ts`)
+A canvas under the section's content. Each roll is three picks:
+
+| Trait | Options | What it does |
+|---|---|---|
+| objects | balls / paddles / merch / mix | pickleballs with holes that spin / paddles with edge guard, stripe and taped grip / a V-neck jersey with side panels and a short mark (EK) plus a crew tee with the wordmark / all of them |
+| motion | bounce | gravity and a springy floor; they keep bouncing and wrap sideways |
+| | rally | balls arc from side to side; with paddles in the set, one paddle at each end tracks the ball and swings through |
+| | drift | everything floats slowly and wraps |
+| | orbit | rings around the middle, alternate rings turning the other way |
+| | knock | objects rest in place; a ball is shot across every couple of seconds and knocks them away; they spring home |
+| touch | hit | the pointer swats what it touches; a click or tap bursts nearby objects away |
+| | follow | paddles (or everything, when there are no paddles) gather round the pointer or the last tap |
+| | tilt | objects turn and lift toward the pointer like hovered cards (a tap tilts them on phones) |
+| | throw | pick one up and fling it; on phones a finger on an object grabs it, anywhere else the page scrolls as usual |
+
+- `rollSportSections(seed, sections, want)` rolls a whole page: all four object sets, all five motions and all four
+  interactions appear before any repeats, neighbours never share objects, motion or interaction, no two sections share a
+  triple. `want` pins a section to some sets (EKOURT's merch band always shows merch or the mix).
+- `sportHint(roll, kit)` gives the small on-page hint ("Hit a ball", "Move · the paddles follow", "Grab one and throw it").
+- Kits: `pickleball` (holed ball, solid paddle) and `tennis` (seamed ball, strung racket). Merch is shared. A new sport
+  is one ball and one bat drawing in `SportsLayer.tsx`.
+- Colours from tokens on the page: `--ink`, `--paper`, `--court`, `--turf`, `--spark`, `--ball` (+ `--ball-light`,
+  `--ball-dark`). Strength is the canvas `opacity`, set per band so text stays readable; light bands also get a soft halo
+  in their own colour behind the words.
+- Pauses off screen, one still frame with reduced motion (no listeners either), never takes clicks (links and buttons
+  under it always work), no sideways scroll on phones.
+
+### EKOURT as a randomizer site (`/for/ekourt`, `src/sections/ekourt/`)
+- Sections: hero (EKOURT's own court photo), courts, booking, merch, visit (the sign photo), footer. Each gets a sports
+  layer; the merch marquee and the facts marquee carry only real items.
+- Other traits a seed rolls: palette (court / night / turf), hero side (left / right), footer (PhLogoPlay with the letters
+  E K O U R T: repel / wave / drag), one or two marquees.
+- `?fx=<seed>` outside production; a collapsible seed bar shows the roll and links the candidates. Candidates 800 (night,
+  wave), 847 (turf, repel, two marquees), 930 (court, drag). Nothing pinned yet: Kriv picks.
+- Facts only: 4 indoor courts, Lapu-Lapu City, soft opening 28 Nov 2026, the sign's tagline, the booking demo at
+  pickleball.kriv.agency. Hours say "to confirm"; merch is labelled concept, not on sale, no prices.
+
+Checklist addition: for a sports or venue client, the section backgrounds can come from the sports layer pool; roll them
+per section with `rollSportSections` so the page never repeats a background.
+
+
+## Generation 5: calm and realistic (29 Nov 2026, EKOURT, Kriv's review of 800 / 847 / 930)
+
+Kriv: "too much playing around ... have our current effects on the arsenal redesigned as small balls ... reduce the paddles
+and make the icons more realistic instead of cartoonish." He liked 800's merch band and the direction of 930's bookings.
+Then: "there should be no recycled effect for the three samples to choose from."
+
+### Realistic drawings (`src/sections/sports-draw.ts`, used by generations 4 and 5)
+- **Ball**: plastic body lit from the top left, rim shade, specular highlight, 26 holes with a dark inside and a lit lip,
+  foreshortened as the ball turns. Small balls come from cached sprites (`ballSprite`, `putBall`), so hundreds stay cheap.
+- **Paddle**: quiet carbon weave, sheen band, thin accent stripe, black edge guard with a highlight, throat, wrapped grip
+  with cylinder shading and an end cap, small wordmark.
+- **Shirt**: curved shoulders and waist, lit from the left with shaded sides, soft folds, back of the neck inside the
+  collar, ribbed collar, stitched hems; jersey with narrow mesh panels and a small print, tee with a chest wordmark.
+- `ShirtArt` draws the same shirt still for product cards; `/for/ekourt/kit` (review only) shows every drawing at full size.
+
+### 18 calm layers (`SportsArsenal.tsx` + `sports-fx-more.ts`, pool `SPORT_FX`, component `SportsFx`)
+| Layer | Built from | What it does | Pointer / touch |
+|---|---|---|---|
+| field | halftone | a grid of tiny balls; a slow diagonal band swells them | swells and spins the ones near it |
+| rise | bubbles | small balls rising with a wobble | bats them aside; a tap bursts them |
+| trail | drift | balls on slow currents with faint trails | currents curl round the pointer |
+| net | nodes | drifting balls tied by thin net cords | the pointer joins the net |
+| rings | ripple | a ball drops and bounces; each bounce rings out on the floor | a tap drops a ball there |
+| orbit | 930's bookings | balls on a tilted ring in depth, near ones bigger | grab one and throw it; it finds its place |
+| merch | 800's merch | jerseys and tees resting; a ball knocks through now and then | they gather round the pointer |
+| rally | (paddles) | the only paddles: two small paddles and one ball in a slow rally | a tap makes the next swing early |
+| rack | new | shirts on hangers along a rail (right of the copy; below it on phones) | the pointer brushes them |
+| spin | new | shirts on a slow carousel in depth, each turning | the pointer steers the turn |
+| court | chart | a court in perspective with one ball rallying over the net | the view leans with the pointer |
+| stream | new | a river of balls in three depth lanes | the pointer parts it |
+| rain | new | balls fall one at a time, bounce and roll away | the pointer deflects them |
+| bokeh | aurora / caustics | out-of-focus balls drifting in depth, a few in focus | the pointer shifts the depth |
+| lines | chart | faint court lines with balls rolling along them | the lines bend round the pointer |
+| shine | glints | resting balls catching the light in turn | the ones near the pointer glint |
+| pile | new | a stacked heap of balls in a corner | the pointer pushes in; a tap pops balls up; they settle |
+| wave | silk | two rows of balls on a slow travelling wave | the pointer lifts the wave |
+
+Line colours (cords, rings, trails, court lines) come from `--fx-line`, set per band (dark on light bands, light on dark).
+All: paused off screen, one composed still frame with reduced motion (checked: 18 of 18 drawn, zero redraws), no clicks taken.
+
+### EKOURT generation 5 (seeds 1000 and up)
+- Merch rolls one of merch / rack / spin; booking one of orbit / court / stream; hero, courts, visit and footer take four
+  different layers from the other twelve. No hint chips (discovered, not announced).
+- Samples **1000** (turf: rain, bokeh, orbit, merch, rings, rally), **1138** (night: shine, field, stream, rack, lines,
+  wave), **3376** (court: rise, net, court, spin, pile, trail): 18 different backgrounds, none repeated. Older seeds
+  (800, 847, 930) still give generation 4.
+
+## Rule: no plain colour backgrounds (Kriv, 29 Nov 2026, for all future websites)
+No surface is a flat fill: every band, header strip, marquee and card gets light (gradient pools, a court-colour glow) and
+texture (fine grain, weave, paper) under its effects. The base must carry the look alone, because canvas effects pause off
+screen and stand still with reduced motion. EKOURT's version: `--grain-dark` / `--grain-light` SVG noise in
+`ekourt.module.css` with gym-light pools.
+
+Checklist addition: **9. Backgrounds**: no flat `background: <colour>` anywhere; name each surface's light and texture.
+
+
+## 29 Nov 2026 additions (EKOURT 3376 refined)
+- **atom** layer (`sports-fx-more.ts`): balls as nuclei joined by double bonds, small balls orbiting on tilted rings in depth;
+  the nucleus nearest the pointer leans toward it and its electrons speed up; a tap excites an atom (bigger rings, then
+  settles). Placed in open space (beside the heading, below the content). Kriv: "more atom like connections".
+- **Logo play with vector parts** (`PhLogoPlay` `parts` + `partStyles`): any real logo, split into pieces placed in % of the logo box,
+  plays like the letters (repel / wave / drag; the last piece spins). EKOURT: E, K, "urt" and the ball, traced locally
+  from the PNG (`src/sections/ekourt/ekourt-logo-vector.ts`, script in KRIV Brain `outputs/ekourt/brand/vectorize.cjs`).
+- **Court-surface band** (`data-tone="acrylic"` in `ekourt.module.css`): the court itself as a background (acrylic blue in a green surround, painted
+  lines, gym light, grain). **Pickleball cursor**: the logo's ball as the pointer, with a blue ring on links and controls.
+- Per-seed refinements live in `EK_OVERRIDES`; new sections take layers the seed does not use yet (`extra`).
