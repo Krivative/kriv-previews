@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { animate, token } from "./PhBackdrop";
-import { drawBall, drawPaddle, drawRacket, drawShirt, floorShadow, type SportColors } from "./sports-draw";
+import { drawBall, drawPaddle, drawRacket, drawShirt, floorShadow, loadPrint, type SportColors } from "./sports-draw";
 import { sportRng, type SportKit, type SportMotion, type SportObjects, type SportTouch } from "./sports-fx";
 
 // A section background made of sports objects, drawn in code (no images): balls, paddles (or rackets) and the brand's
@@ -34,8 +34,8 @@ const radius = (b: Body) => (b.kind === "ball" ? b.s : b.kind === "bat" ? b.s * 
 
 // ---------- the layer ----------
 
-export function SportsLayer({ objects, motion, touch, kit = "pickleball", seed = 1, label = "EK", word = "EKOURT", className, style }: {
-  objects: SportObjects; motion: SportMotion; touch: SportTouch; kit?: SportKit; seed?: number; label?: string; word?: string; className?: string; style?: CSSProperties;
+export function SportsLayer({ objects, motion, touch, kit = "pickleball", seed = 1, label = "EK", word = "EKOURT", print, className, style }: {
+  objects: SportObjects; motion: SportMotion; touch: SportTouch; kit?: SportKit; seed?: number; label?: string; word?: string; print?: string; className?: string; style?: CSSProperties;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -44,6 +44,7 @@ export function SportsLayer({ objects, motion, touch, kit = "pickleball", seed =
     if (!el || !c) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const host = (el.closest<HTMLElement>("[data-sport]") ?? el.parentElement)!;
+    const printImg = print ? loadPrint(print) : null;
     let W = 0, H = 0, dpr = 1, last = 0, frame = 0, nextShot = 1.2, shotSide = 1;
     let k: Colors = { ink: "#131e24", paper: "#f3f7f5", court: "#194e93", turf: "#365f2b", spark: "#a5d77a", ball: "#79b450", ballLight: "#c2e99f", ballDark: "#3f6a2a" };
     const readColours = () => {
@@ -236,7 +237,7 @@ export function SportsLayer({ objects, motion, touch, kit = "pickleball", seed =
       } else {
         c.rotate(b.a); c.transform(1, b.lean * 0.25, 0, 1, 0, 0); c.scale(Math.max(0.25, Math.cos(b.lean * 1.15)) * b.lift, b.lift);
         if (b.kind === "bat") (kit === "tennis" ? drawRacket : drawPaddle)(c, b.s, k, b.tint);
-        else drawShirt(c, b.s, b.kind === "jersey", k, b.tint, label, word);
+        else drawShirt(c, b.s, b.kind === "jersey", k, b.tint, label, word, printImg);
       }
       c.restore();
     };
@@ -259,7 +260,7 @@ export function SportsLayer({ objects, motion, touch, kit = "pickleball", seed =
       host.removeEventListener("pointermove", move); host.removeEventListener("pointerdown", down); host.removeEventListener("pointerleave", leave);
       removeEventListener("pointerup", release); removeEventListener("pointercancel", release); host.removeEventListener("touchstart", touchStart);
     };
-  }, [objects, motion, touch, kit, seed, label, word]);
+  }, [objects, motion, touch, kit, seed, label, word, print]);
   return <canvas ref={ref} className={className} aria-hidden="true" data-sport-layer={`${objects} ${motion} ${touch}`}
     style={{ position: "absolute", inset: 0, inlineSize: "100%", blockSize: "100%", pointerEvents: "none", ...style }} />;
 }

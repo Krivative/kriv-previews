@@ -12,26 +12,28 @@ import s from "./ekourt.module.css";
 // merch are not confirmed, so the page says so instead of inventing them.
 const FACTS = ["4 indoor courts", "Lapu-Lapu City, Cebu", "Soft opening 28 Nov 2026", "Book a court online", "Drive your Energy. Own your Balance"];
 const BOOKING = "https://pickleball.kriv.agency";
+// EKOURT's official logo (Kriv, 29 Nov 2026), also printed on the merch. Brand pack: KRIV Brain outputs/ekourt/brand/.
+const PRINT = "/for/ekourt/logo-print.png";
 const MAP = "https://www.google.com/maps/search/?api=1&query=10.3321311%2C123.9829649";
 
 function Bg({ fx, at, kit }: { fx: EkourtFx; at: EkSection; kit: SportKit }) {
   const seed = fx.seed * 10 + EK_SECTIONS.indexOf(at);
   // generation 5: one calm, realistic layer, no hint chip (discovered, not announced)
-  if (fx.layers) return <SportsFx kind={fx.layers[at]} kit={kit} seed={seed} label="EK" word="EKOURT" className={s.layer} />;
+  if (fx.layers) return <SportsFx kind={fx.layers[at]} kit={kit} seed={seed} label="EK" word="EKOURT" print={PRINT} className={s.layer} />;
   const roll = fx.rolls[at];
   return <>
-    <SportsLayer {...roll} kit={kit} seed={seed} label="EK" word="EKOURT" className={s.layer} />
+    <SportsLayer {...roll} kit={kit} seed={seed} label="EK" word="EKOURT" print={PRINT} className={s.layer} />
     <span className={s.hint} aria-hidden="true">{sportHint(roll, kit)}</span>
   </>;
 }
 
-const Shirt = ({ jersey }: { jersey: boolean }) => <ShirtArt jersey={jersey} tint={jersey ? 0 : 2} className={s.shirt} />;
+const Shirt = ({ jersey }: { jersey: boolean }) => <ShirtArt jersey={jersey} tint={jersey ? 0 : 2} print={PRINT} className={s.shirt} />;
 
 export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; review: boolean; kit?: SportKit }) {
   return <div className={s.page} data-palette={fx.palette} data-gen={fx.gen}>
     <p className={s.banner}>Website concept by KRIV for EKOURT Pickleball · not the live booking system · hours and prices to confirm</p>
     <header className={s.top}>
-      <a href="#top" className={s.brand}><Image src="/for/ekourt/logo.jpg" alt="EKOURT Pickleball" width={122} height={94} priority /></a>
+      <a href="#top" className={s.brand}><Image src="/for/ekourt/logo.png" alt="EKOURT Pickleball" width={2000} height={584} sizes="220px" priority /></a>
       <nav aria-label="Main"><a href="#courts">Courts</a><a href="#visit">Visit</a><a className={s.pill} href="#booking">Book a court</a></nav>
     </header>
 

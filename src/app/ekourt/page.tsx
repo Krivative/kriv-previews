@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   title: "EKOURT Pickleball | Website concept by KRIV",
   description: "Four indoor pickleball courts in Lapu-Lapu City. Website concept by KRIV Agency.",
   robots: { index: false, follow: false },
+  icons: { icon: [{ url: "/for/ekourt/icon-32.png", sizes: "32x32" }, { url: "/for/ekourt/icon-192.png", sizes: "192x192" }], apple: "/for/ekourt/icon-192.png" },
+  openGraph: { images: [{ url: "/for/ekourt/og-card.png", width: 1920, height: 1080 }] },
 };
 
 // Previews and local builds honour ?fx=<seed>; production shows the pinned (or first candidate) seed.

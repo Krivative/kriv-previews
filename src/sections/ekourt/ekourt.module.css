@@ -151,3 +151,15 @@
 .page[data-gen="5"] .merch figure, .merch figure { background: var(--grain-dark), radial-gradient(ellipse 80% 60% at 50% 0%, #ffffff, transparent 75%), linear-gradient(160deg, #f6f8f7, #dbe4df); }
 .steps li { background: var(--grain-light), linear-gradient(160deg, #ffffff18, #ffffff08); }
 @media (max-width: 699px) { .page[data-gen="5"] .band[data-tone="turf"] { padding-bottom: 150px; } }
+
+/* EKOURT's official logo and its colours (Kriv, 29 Nov 2026): electric blue #0a6cf5 and neon lime #c6f51a from the logo.
+   Accents, buttons and every pickleball drawn in the effects take the logo's lime; the court surface keeps its real blue. */
+.page { --brand-blue: #0a6cf5; --brand-lime: #c6f51a; --spark: #c6f51a; --green: #b5e617; --ball: #c6f51a; --ball-light: #f4fb8a; --ball-dark: #6c8a0c; }
+.brand img { width: auto; height: 44px; border-radius: 0; filter: drop-shadow(0 2px 6px #00000066); }
+@media (max-width: 520px) { .brand img { height: 34px; } }
+.pill { background: linear-gradient(180deg, #d4fa3a, var(--brand-lime)); color: #10180a; border-color: #8fb312; }
+.pill:hover { background: linear-gradient(180deg, #e4fd6e, #d2f83a); }
+.kicker { color: var(--brand-blue); }
+.hero h1 em { color: var(--brand-lime); }
+.play span:nth-child(1) { color: var(--brand-blue); }
+.play span:nth-child(3) { color: var(--brand-lime); }

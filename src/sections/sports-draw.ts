@@ -134,8 +134,17 @@ export function drawRacket(c: CanvasRenderingContext2D, L: number, k: SportColor
   c.strokeStyle = fg; c.lineWidth = Math.max(2.5, L * 0.042); c.beginPath(); c.ellipse(0, cy, rx, ry, 0, 0, TAU); c.stroke();
 }
 
+// The brand logo printed on shirts (Kriv, 29 Nov 2026: "use it for all content and website and branding"). Loaded once per src.
+const prints = new Map<string, HTMLImageElement>();
+export function loadPrint(src: string, onReady?: () => void) {
+  let img = prints.get(src);
+  if (!img) { img = new Image(); img.decoding = "async"; img.src = src; prints.set(src, img); }
+  if (!img.complete && onReady) img.addEventListener("load", () => onReady(), { once: true });
+  return img;
+}
+
 /** A shirt of width S (origin at its centre): a sublimated jersey (V-neck, mesh side panels, EK print) or a crew tee. */
-export function drawShirt(c: CanvasRenderingContext2D, S: number, jersey: boolean, k: SportColors, tint: number, label: string, word: string) {
+export function drawShirt(c: CanvasRenderingContext2D, S: number, jersey: boolean, k: SportColors, tint: number, label: string, word: string, print?: HTMLImageElement | null) {
   const base = [k.court, k.ink, k.turf][tint % 3];
   const p = (x: number, y: number) => [x * S, y * S] as const;
   const path = new Path2D();
@@ -187,6 +196,11 @@ export function drawShirt(c: CanvasRenderingContext2D, S: number, jersey: boolea
   if (jersey) { c.lineTo(0, -0.3 * S); c.lineTo(0.16 * S, -0.5 * S); } else c.bezierCurveTo(-0.12 * S, -0.4 * S, 0.12 * S, -0.4 * S, 0.16 * S, -0.5 * S);
   c.stroke();
   // print, slightly faded like ink in fabric
+  if (print && print.complete && print.naturalWidth) { // the real logo as a slightly soft print
+    const w = S * (jersey ? 0.44 : 0.5), h = (w * print.naturalHeight) / print.naturalWidth;
+    c.globalAlpha *= 0.94; c.drawImage(print, -w / 2, (jersey ? 0.02 : -0.12) * S - h / 2, w, h); c.globalAlpha /= 0.94;
+    return;
+  }
   c.fillStyle = "rgba(255,255,255,0.78)"; c.textAlign = "center"; c.textBaseline = "middle";
   if (jersey) { c.font = `800 ${S * 0.15}px system-ui, Arial, sans-serif`; c.fillText(label, 0, 0.02 * S); c.fillStyle = "rgba(255,255,255,0.45)"; c.font = `700 ${S * 0.045}px system-ui, Arial, sans-serif`; c.fillText(word, 0, 0.13 * S); }
   else { c.font = `800 ${S * 0.085}px system-ui, Arial, sans-serif`; c.fillText(word, -0.1 * S, -0.2 * S, 0.3 * S); }

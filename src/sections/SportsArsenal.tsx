@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { animate, token } from "./PhBackdrop";
-import { drawBall, drawPaddle, drawShirt, floorShadow, putBall, type SportColors } from "./sports-draw";
+import { drawBall, drawPaddle, drawShirt, floorShadow, loadPrint, putBall, type SportColors } from "./sports-draw";
 import { sportRng, type SportFx, type SportKit } from "./sports-fx";
 import { bokeh, court, fresh, lines, pile, rack, rain, shine, spin, stream, wave, type Env, type Fx, type P } from "./sports-fx-more";
 
@@ -223,7 +223,7 @@ function merch(seed: number): Fx {
     draw(c, e) {
       for (const s of shirts) {
         floorShadow(c, s.x + s.s * 0.06, s.y + s.s * 0.58, s.s * 0.5, 0, 0.2);
-        c.save(); c.translate(s.x, s.y); c.rotate(s.a); drawShirt(c, s.s, s.jersey, e.k, s.tint, e.label, e.word); c.restore();
+        c.save(); c.translate(s.x, s.y); c.rotate(s.a); drawShirt(c, s.s, s.jersey, e.k, s.tint, e.label, e.word, e.print); c.restore();
       }
       if (shot.x > -500) putBall(c, shot.x, shot.y, 8 * e.u, shot.a, e.k, e.dpr, e.tennis);
     },
@@ -256,8 +256,8 @@ function rally(): Fx {
 
 const MAKERS: Record<SportFx, (seed: number) => Fx> = { field, rise, trail, net, rings, orbit, merch, rally, rack, spin, court, stream, rain, bokeh, lines, shine, pile, wave };
 
-export function SportsFx({ kind, seed = 1, kit = "pickleball", label = "EK", word = "EKOURT", className, style }: {
-  kind: SportFx; seed?: number; kit?: SportKit; label?: string; word?: string; className?: string; style?: CSSProperties;
+export function SportsFx({ kind, seed = 1, kit = "pickleball", label = "EK", word = "EKOURT", print, className, style }: {
+  kind: SportFx; seed?: number; kit?: SportKit; label?: string; word?: string; print?: string; className?: string; style?: CSSProperties;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -268,7 +268,7 @@ export function SportsFx({ kind, seed = 1, kit = "pickleball", label = "EK", wor
     let fx = MAKERS[kind](seed);
     const p: P = { x: 0, y: 0, vx: 0, vy: 0, on: false, at: -1e9, tap: false, tapX: 0, tapY: 0 };
     const tennis = kit === "tennis";
-    const e: Env = { W: 0, H: 0, u: 1, dpr: 1, p, tennis, label, word, line: "#f3f7f5",
+    const e: Env = { W: 0, H: 0, u: 1, dpr: 1, p, tennis, label, word, print: null, line: "#f3f7f5",
       k: { ink: "#131e24", paper: "#f3f7f5", court: "#194e93", turf: "#365f2b", spark: "#a5d77a", ball: "#79b450", ballLight: "#c2e99f", ballDark: "#3f6a2a" } };
     const colours = () => { const d = e.k; e.line = token(el, "--fx-line", token(el, "--paper", "#f3f7f5")); e.k = { ink: token(el, "--ink", d.ink), paper: token(el, "--paper", d.paper), court: token(el, "--court", d.court), turf: token(el, "--turf", d.turf), spark: token(el, "--spark", d.spark), ball: token(el, "--ball", d.ball), ballLight: token(el, "--ball-light", d.ballLight), ballDark: token(el, "--ball-dark", d.ballDark) }; };
     const size = () => { e.dpr = Math.min(2, devicePixelRatio || 1); e.W = el.clientWidth; e.H = el.clientHeight; e.u = clamp(Math.min(e.W, e.H * 1.6) / 900, 0.7, 1.1); el.width = Math.round(e.W * e.dpr); el.height = Math.round(e.H * e.dpr); };
@@ -302,6 +302,7 @@ export function SportsFx({ kind, seed = 1, kit = "pickleball", label = "EK", wor
       c.setTransform(e.dpr, 0, 0, e.dpr, 0, 0); c.clearRect(0, 0, e.W, e.H);
       fx.draw(c, e, still ? 2 : t);
     });
+    if (print) e.print = loadPrint(print, () => redraw());
     const ro = new ResizeObserver(() => {
       const was = e.W * e.H; size();
       if (!was && e.W * e.H) { fx = MAKERS[kind](seed); fx.step(0, 0, e); } // laid out before it had a size: start again
@@ -313,13 +314,13 @@ export function SportsFx({ kind, seed = 1, kit = "pickleball", label = "EK", wor
       host.removeEventListener("pointermove", move); host.removeEventListener("pointerdown", down); host.removeEventListener("pointerleave", leave);
       removeEventListener("pointerup", up); removeEventListener("pointercancel", up); host.removeEventListener("touchstart", touchStart);
     };
-  }, [kind, seed, kit, label, word]);
+  }, [kind, seed, kit, label, word, print]);
   return <canvas ref={ref} className={className} aria-hidden="true" data-sport-fx={kind}
     style={{ position: "absolute", inset: 0, inlineSize: "100%", blockSize: "100%", pointerEvents: "none", ...style }} />;
 }
 
 /** A still, realistic shirt for product cards (same drawing as the layers, in the page's colours). */
-export function ShirtArt({ jersey, tint, label = "EK", word = "EKOURT", className }: { jersey: boolean; tint: number; label?: string; word?: string; className?: string }) {
+export function ShirtArt({ jersey, tint, label = "EK", word = "EKOURT", print, className }: { jersey: boolean; tint: number; label?: string; word?: string; print?: string; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = ref.current, c = el?.getContext("2d");
@@ -331,12 +332,13 @@ export function ShirtArt({ jersey, tint, label = "EK", word = "EKOURT", classNam
         spark: token(el, "--spark", "#a5d77a"), ball: token(el, "--ball", "#79b450"), ballLight: token(el, "--ball-light", "#c2e99f"), ballDark: token(el, "--ball-dark", "#3f6a2a") };
       const S = Math.min(W, H) * 0.86;
       floorShadow(c, W / 2 + S * 0.04, H / 2 + S * 0.52, S * 0.42, 0, 0.22);
-      c.translate(W / 2, H / 2); drawShirt(c, S, jersey, k, tint, label, word);
+      c.translate(W / 2, H / 2); drawShirt(c, S, jersey, k, tint, label, word, img);
     };
+    const img = print ? loadPrint(print, () => draw()) : null;
     draw();
     const ro = new ResizeObserver(draw); ro.observe(el);
     return () => ro.disconnect();
-  }, [jersey, tint, label, word]);
+  }, [jersey, tint, label, word, print]);
   return <canvas ref={ref} className={className} role="img" aria-label={jersey ? `${label} match jersey, concept drawing` : `${word} court tee, concept drawing`} />;
 }
 
