@@ -167,8 +167,9 @@
 /* ---------- 29 Nov 2026 round: 3376 refined, ekourt.co facts, booking, highlights, vector logo footer, ball cursor ---------- */
 
 /* the pickleball cursor (the logo's ball); links and controls get the ball with a blue ring */
-.page { cursor: url("/for/ekourt/cursor-ball.png") 16 16, auto; }
-.page :is(a, button, summary, label, select, video) { cursor: url("/for/ekourt/cursor-ball-hover.png") 16 16, pointer; }
+/* Kriv, 29 Nov 2026: a realistic pickleball with a pointer arrow in the logo's style; the hotspot is the arrow's tip */
+.page { cursor: url("/for/ekourt/cursor-ball.png") 1 1, auto; cursor: -webkit-image-set(url("/for/ekourt/cursor-ball.png") 1x, url("/for/ekourt/cursor-ball@2x.png") 2x) 1 1, auto; }
+.page :is(a, button, summary, label, select, video) { cursor: url("/for/ekourt/cursor-ball-hover.png") 1 1, pointer; cursor: -webkit-image-set(url("/for/ekourt/cursor-ball-hover.png") 1x, url("/for/ekourt/cursor-ball-hover@2x.png") 2x) 1 1, pointer; }
 .page :is(input[type=text], input:not([type])) { cursor: text; }
 
 /* the courts band: the court itself as the background (acrylic blue in a green surround, painted lines, gym light, grain) */
