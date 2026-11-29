@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { EkourtSite } from "@/sections/ekourt/EkourtSite";
-import { ekourtFxFor, ekourtFxSeed } from "@/sections/ekourt/ekourt-fx";
+import { ekourtCourtsBg, ekourtFxFor, ekourtFxSeed } from "@/sections/ekourt/ekourt-fx";
 
 export const metadata: Metadata = {
   title: "EKOURT Pickleball | Website concept by KRIV",
@@ -16,5 +16,7 @@ export default async function Ekourt({ searchParams }: { searchParams: Promise<R
   const query = await searchParams;
   // ?kit=tennis (review only) shows the same rolls with the tennis drawings, to check the layer for other sports clients.
   const kit = review && query.kit === "tennis" ? "tennis" : "pickleball";
-  return <EkourtSite fx={ekourtFxFor(ekourtFxSeed(query.fx, review))} review={review} kit={kit} />;
+  const fx = ekourtFxFor(ekourtFxSeed(query.fx, review));
+  const cbg = ekourtCourtsBg(query.cbg, review);
+  return <EkourtSite fx={cbg ? { ...fx, courtsBg: cbg } : fx} review={review} kit={kit} />;
 }

@@ -4,6 +4,7 @@ import { ShirtArt, SportsFx } from "@/sections/SportsArsenal";
 import { SportsLayer } from "@/sections/SportsLayer";
 import { sportHint, type SportKit } from "@/sections/sports-fx";
 import { EkourtBooking } from "./EkourtBooking";
+import { CourtCard, CourtsBackdrop } from "./CourtArt";
 import { EkourtLogoPlay } from "./EkourtLogo";
 import { EK_FX_CANDIDATES, EK_FX_CANDIDATES_5, EK_SECTIONS, type EkExtra, type EkSection, type EkourtFx } from "./ekourt-fx";
 import s from "./ekourt.module.css";
@@ -65,14 +66,15 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
       </section>
       <PhMarquee items={FACTS} label="EKOURT at a glance" seconds={36} />
 
-      <section className={s.band} id="courts" data-sport data-tone="acrylic" aria-labelledby="courts-title">
+      <section className={s.band} id="courts" data-sport data-tone="acrylic" data-cbg={fx.courtsBg} aria-labelledby="courts-title">
+        <CourtsBackdrop variant={fx.courtsBg} />
         <Bg fx={fx} kit={kit} at="courts" />
         <div className={s.inner}>
           <p className={s.kicker}>The courts</p>
           <h2 id="courts-title">USAPA standard courts.</h2>
           <p className={s.lead}>Four courts built to USA Pickleball standard size, on an indoor acrylic surface under the warehouse roof. Rain never cancels a game, day or night.</p>
           <ol className={s.courts}>
-            {[1, 2, 3, 4].map((n) => <li key={n}><span className={s.court} aria-hidden="true" /><strong>Court {n}</strong><small>USAPA standard · indoor acrylic · from ₱450/hr</small></li>)}
+            {[1, 2, 3, 4].map((n) => <li key={n}><CourtCard className={s.courtArt} /><strong>Court {n}</strong><small>USAPA standard · indoor acrylic · from ₱450/hr</small></li>)}
           </ol>
           <ul className={s.rates}>
             <li><strong>Weekdays</strong><span>₱450 until 4pm · ₱500 after</span></li>
@@ -165,7 +167,7 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
     </footer>
 
     {review && <details className={s.seedBar} aria-label="Randomizer seed">
-      <summary><strong>fx {fx.seed}</strong> {fx.palette} · hero {fx.heroSide} · footer {fx.footer}</summary>
+      <summary><strong>fx {fx.seed}</strong> {fx.palette} · hero {fx.heroSide} · footer {fx.footer} · courts bg {fx.courtsBg}</summary>
       <span>{EK_SECTIONS.map((x) => `${x}: ${fx.layers ? fx.layers[x] : `${fx.rolls[x].objects}/${fx.rolls[x].motion}/${fx.rolls[x].touch}`}`).join(" · ")}{fx.extra ? ` · highlights: ${fx.extra.highlights} · experience: ${fx.extra.experience}` : ""}</span>
       <nav>{[...EK_FX_CANDIDATES_5, ...EK_FX_CANDIDATES].map((n) => <a key={n} href={`?fx=${n}`}>{n}</a>)}<a href={`?fx=${fx.seed + 1}`}>next</a></nav>
     </details>}

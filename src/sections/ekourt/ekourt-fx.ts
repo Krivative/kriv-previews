@@ -4,6 +4,7 @@
 // in the arsenal (docs/EFFECTS-ARSENAL.md); pinning a seed later removes nothing.
 
 import { rollSportSections, sportRng, type SportFx, type SportRoll } from "../sports-fx";
+import { EK_COURT_BGS, type CourtBg } from "./CourtArt";
 
 export const EK_SECTIONS = ["hero", "courts", "booking", "merch", "visit", "footer"] as const;
 export type EkSection = (typeof EK_SECTIONS)[number];
@@ -24,6 +25,8 @@ export type EkourtFx = {
   layers?: Record<EkSection, SportFx>;
   /** Layers for the sections added on 29 Nov (highlights perk, experience): never one the seed already uses. */
   extra?: Record<EkExtra, SportFx>;
+  /** The courts band's base (Kriv, 29 Nov 2026: "I need the bg of the courts randomized again, very bland right now"). */
+  courtsBg: CourtBg;
 };
 export const EK_EXTRA = ["highlights", "experience"] as const;
 export type EkExtra = (typeof EK_EXTRA)[number];
@@ -43,8 +46,10 @@ export const EK_POOL_5: readonly SportFx[] = ["field", "rise", "trail", "net", "
 export function ekourtFxFor(seed: number): EkourtFx {
   const r = sportRng(seed * 131 + 7);
   const pick = <T,>(list: readonly T[]) => list[Math.floor(r() * list.length)];
+  // rolled on its own stream so adding it changed nothing else a seed already showed
+  const courtsBg = EK_COURT_BGS[Math.floor(sportRng(seed * 29 + 11)() * EK_COURT_BGS.length)];
   const base = {
-    seed,
+    seed, courtsBg,
     rolls: rollSportSections(seed, EK_SECTIONS, { merch: ["merch", "mix"] }),
     palette: pick(EK_PALETTES), heroSide: pick(EK_HERO_SIDES), footer: pick(EK_FOOTERS), marquee: pick(EK_MARQUEES),
   };
@@ -66,6 +71,12 @@ export const EK_FX_CANDIDATES = [800, 847, 930] as const; // night + wave footer
 // Generation 5 samples: 18 different backgrounds across the three (no effect repeats), three palettes.
 export const EK_FX_CANDIDATES_5 = [1000, 1138, 3376] as const; // turf, 800 merch + 930 orbit · night, rail + stream · court, carousel + court
 export const EK_FX_PINNED: number | null = 3376; // Kriv, 29 Nov 2026: "I like 3376" (refined: atom courts, vector logo footer)
+
+/** ?cbg=<background> outside production: preview the courts band on another base. */
+export function ekourtCourtsBg(value: unknown, allowOverride: boolean): CourtBg | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return allowOverride && (EK_COURT_BGS as readonly unknown[]).includes(raw) ? (raw as CourtBg) : null;
+}
 
 /** ?fx=<seed> outside production, otherwise the pinned seed (or the first candidate). */
 export function ekourtFxSeed(value: unknown, allowOverride: boolean): number {
