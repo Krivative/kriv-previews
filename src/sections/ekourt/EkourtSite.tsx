@@ -5,6 +5,7 @@ import { SportsLayer } from "@/sections/SportsLayer";
 import { sportHint, type SportKit } from "@/sections/sports-fx";
 import { EkourtBooking } from "./EkourtBooking";
 import { CourtCard, CourtsBackdrop } from "./CourtArt";
+import { MerchPrint } from "./MerchPrint";
 import { EkourtLogoPlay } from "./EkourtLogo";
 import { EK_FX_CANDIDATES, EK_FX_CANDIDATES_5, EK_SECTIONS, type EkExtra, type EkSection, type EkourtFx } from "./ekourt-fx";
 import s from "./ekourt.module.css";
@@ -34,7 +35,7 @@ function Bg({ fx, at, kit }: { fx: EkourtFx; at: EkSection | EkExtra; kit: Sport
   const seed = fx.seed * 10 + (EK_SECTIONS as readonly string[]).indexOf(at) + (at === "highlights" ? 7 : at === "experience" ? 8 : 0);
   if (at === "highlights" || at === "experience") return fx.extra ? <SportsFx kind={fx.extra[at]} kit={kit} seed={seed} print={PRINT} className={s.layer} /> : null;
   // generation 5: one calm, realistic layer, no hint chip (discovered, not announced)
-  if (fx.layers) return <SportsFx kind={fx.layers[at]} kit={kit} seed={seed} label="EK" word="EKOURT" print={PRINT} className={s.layer} />;
+  if (fx.layers) return <SportsFx kind={fx.layers[at]} kit={kit} seed={seed} label="EK" word="EKOURT" print={PRINT} sublimation className={s.layer} />;
   const roll = fx.rolls[at];
   return <>
     <SportsLayer {...roll} kit={kit} seed={seed} label="EK" word="EKOURT" print={PRINT} className={s.layer} />
@@ -42,7 +43,8 @@ function Bg({ fx, at, kit }: { fx: EkourtFx; at: EkSection | EkExtra; kit: Sport
   </>;
 }
 
-const Shirt = ({ jersey }: { jersey: boolean }) => <ShirtArt jersey={jersey} tint={jersey ? 0 : 2} print={PRINT} className={s.shirt} />;
+// EKOURT merch is sublimated (Kriv, 29 Nov 2026): Volt jersey (electric blue, lime slashes) and Night tee (ink, blue and lime)
+const Shirt = ({ jersey }: { jersey: boolean }) => <ShirtArt jersey={jersey} tint={jersey ? 0 : 1} print={PRINT} sublimation className={s.shirt} />;
 
 export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; review: boolean; kit?: SportKit }) {
   return <div className={s.page} data-palette={fx.palette} data-gen={fx.gen}>
@@ -124,15 +126,16 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
 
       {fx.marquee === "two" && <PhMarquee items={["Jerseys", "Court tees", "Paddles", "Balls", "Bring your crew"]} tone="big" reverse seconds={44} />}
 
-      <section className={s.band} id="merch" data-sport data-tone="turf" aria-labelledby="merch-title">
+      <section className={s.band} id="merch" data-sport data-tone="turf" data-print="" aria-labelledby="merch-title">
+        <MerchPrint />
         <Bg fx={fx} kit={kit} at="merch" />
         <div className={s.inner}>
           <p className={s.kicker}>Merch</p>
           <h2 id="merch-title">Wear the court.</h2>
-          <p className={s.lead}>Jerseys and tees with the EKOURT logo are being designed. Concept drawings only, not on sale yet.</p>
+          <p className={s.lead}>Sublimated jerseys and tees: the whole shirt is the print, dyed into the fabric so it never cracks or peels. EKOURT colours, logo on the chest. Concept designs, not on sale yet.</p>
           <div className={s.merch}>
-            <figure><Shirt jersey /><figcaption>Match jersey · concept</figcaption></figure>
-            <figure><Shirt jersey={false} /><figcaption>Court tee · concept</figcaption></figure>
+            <figure><Shirt jersey /><figcaption>Volt match jersey · concept</figcaption></figure>
+            <figure><Shirt jersey={false} /><figcaption>Night court tee · concept</figcaption></figure>
           </div>
         </div>
       </section>

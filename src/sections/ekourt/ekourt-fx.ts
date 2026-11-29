@@ -32,6 +32,8 @@ export const EK_EXTRA = ["highlights", "experience"] as const;
 export type EkExtra = (typeof EK_EXTRA)[number];
 // Per-seed refinements Kriv asked for. 3376 (Kriv, 29 Nov 2026: "I like 3376, but maybe more atom like connections"):
 // its courts band trades the net for the atom layer.
+// Kriv, 29 Nov 2026: "I like the blueprint" (courts band on 3376). The other bases stay in the pool for other seeds.
+export const EK_COURTS_BG_PINNED: Record<number, CourtBg> = { 3376: "blueprint" };
 export const EK_OVERRIDES: Record<number, Partial<Record<EkSection, SportFx>>> = { 3376: { courts: "atom" } };
 
 // Generation 5 (Kriv, 29 Nov 2026: "too much playing around"; liked 800's merch band and the direction of 930's bookings;
@@ -47,7 +49,7 @@ export function ekourtFxFor(seed: number): EkourtFx {
   const r = sportRng(seed * 131 + 7);
   const pick = <T,>(list: readonly T[]) => list[Math.floor(r() * list.length)];
   // rolled on its own stream so adding it changed nothing else a seed already showed
-  const courtsBg = EK_COURT_BGS[Math.floor(sportRng(seed * 29 + 11)() * EK_COURT_BGS.length)];
+  const courtsBg = EK_COURTS_BG_PINNED[seed] ?? EK_COURT_BGS[Math.floor(sportRng(seed * 29 + 11)() * EK_COURT_BGS.length)];
   const base = {
     seed, courtsBg,
     rolls: rollSportSections(seed, EK_SECTIONS, { merch: ["merch", "mix"] }),

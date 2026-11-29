@@ -15,7 +15,7 @@ import { drawShirt, floorShadow, putBall, type SportColors } from "./sports-draw
 import { sportRng } from "./sports-fx";
 
 export type P = { x: number; y: number; vx: number; vy: number; on: boolean; at: number; tap: boolean; tapX: number; tapY: number };
-export type Env = { W: number; H: number; u: number; k: SportColors; line: string; dpr: number; p: P; tennis: boolean; label: string; word: string; print: HTMLImageElement | null };
+export type Env = { W: number; H: number; u: number; k: SportColors; line: string; dpr: number; p: P; tennis: boolean; label: string; word: string; print: HTMLImageElement | null; sub: boolean };
 export type Fx = { step: (t: number, dt: number, e: Env) => void; draw: (c: CanvasRenderingContext2D, e: Env, t: number) => void; grab?: (x: number, y: number) => boolean; release?: (e: Env) => void };
 const TAU = Math.PI * 2;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -48,7 +48,7 @@ export function rack(seed: number): Fx {
         c.save(); c.translate(h.x, rail); c.rotate(h.a);
         c.strokeStyle = "#9aa3aa"; c.lineWidth = 1.6; c.beginPath(); c.arc(0, -2, 5, Math.PI * 0.9, Math.PI * 2.1); c.stroke(); // hook over the rail
         c.beginPath(); c.moveTo(0, 3); c.lineTo(-h.s * 0.38, h.s * 0.12); c.lineTo(h.s * 0.38, h.s * 0.12); c.closePath(); c.stroke(); // hanger
-        c.translate(0, h.s * 0.6); drawShirt(c, h.s, h.jersey, e.k, h.tint, e.label, e.word, e.print);
+        c.translate(0, h.s * 0.6); drawShirt(c, h.s, h.jersey, e.k, h.tint, e.label, e.word, e.print, e.sub);
         c.restore();
       }
     },
@@ -73,7 +73,7 @@ export function spin(seed: number): Fx {
         c.globalAlpha = 0.5 + 0.5 * (it.z + 1) / 2;
         floorShadow(c, x, cy + S * 0.62, S * 0.45 * s, 0, 0.2);
         c.save(); c.translate(x, y); c.scale(s * (0.3 + 0.7 * Math.abs(Math.cos(it.a * 1.5))), s);
-        drawShirt(c, S, it.i % 2 === 0, e.k, tints[it.i], e.label, e.word, e.print); c.restore();
+        drawShirt(c, S, it.i % 2 === 0, e.k, tints[it.i], e.label, e.word, e.print, e.sub); c.restore();
       }
       c.globalAlpha = 1;
     },

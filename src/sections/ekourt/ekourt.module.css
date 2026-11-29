@@ -296,3 +296,10 @@
 
 /* court cards: the court drawn to the USA Pickleball layout */
 .courtArt { display: block; width: calc(100% + 0px); aspect-ratio: 50 / 26; border-radius: 8px; margin-bottom: 8px; }
+
+/* merch band on its sublimation print: white copy, cards lifted off the print */
+.band[data-print] { color: #fff; --fx-line: #f3f7f5; }
+.band[data-print] .kicker { color: var(--brand-lime); }
+.band[data-print] .lead { color: #d6e4f7; }
+.band[data-print] .inner > :is(h2, p) { text-shadow: 0 2px 18px #05090dcc; }
+.band[data-print] .merch figure { background: var(--grain-dark), radial-gradient(ellipse 80% 60% at 50% 0%, #ffffff, transparent 75%), linear-gradient(160deg, #f6f8f7, #dbe4df); box-shadow: 0 22px 50px #00000070; }

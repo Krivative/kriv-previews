@@ -143,9 +143,49 @@ export function loadPrint(src: string, onReady?: () => void) {
   return img;
 }
 
+// Sublimation print (Kriv, 29 Nov 2026: "make the merch more realistic like a sublimation shirt"): the whole garment is the
+// design, dyed into the fabric edge to edge. Three EKOURT colourways from the logo: Volt (electric blue, lime slashes), Night
+// (ink, blue and lime) and Lime (lime, blue slashes). Speed slashes like the logo's E, a halftone fade, the ball's swoosh,
+// and a fine mesh so it reads as performance fabric.
+const SUB = [
+  { a: "#0a3c9e", b: "#0a6cf5", slash: ["#c6f51a", "#7fc0ff", "#ffffff"], dot: "#06296e", swoosh: "#c6f51a", trim: "#c6f51a" },
+  { a: "#0b1216", b: "#16303f", slash: ["#0a6cf5", "#c6f51a", "#2f8bff"], dot: "#0a6cf5", swoosh: "#c6f51a", trim: "#0a6cf5" },
+  { a: "#a9d812", b: "#d8f84a", slash: ["#0a6cf5", "#0548b8", "#ffffff"], dot: "#7fa40c", swoosh: "#0a6cf5", trim: "#0a6cf5" },
+] as const;
+function sublimate(c: CanvasRenderingContext2D, S: number, tint: number) {
+  const d = SUB[tint % 3];
+  const g = c.createLinearGradient(-0.5 * S, -0.5 * S, 0.5 * S, 0.5 * S);
+  g.addColorStop(0, d.a); g.addColorStop(1, d.b);
+  c.fillStyle = g; c.fillRect(-0.6 * S, -0.6 * S, 1.2 * S, 1.2 * S);
+  // halftone fade from the lower right
+  c.fillStyle = d.dot;
+  const step = S * 0.035;
+  for (let y = -0.55 * S; y < 0.55 * S; y += step) for (let x = -0.55 * S; x < 0.55 * S; x += step) {
+    const t = Math.max(0, (x + y) / S + 0.1); if (t <= 0.02) continue;
+    c.globalAlpha = 0.5; c.beginPath(); c.arc(x + ((y / step) % 2 ? step / 2 : 0), y, Math.min(step * 0.48, step * 0.6 * t), 0, Math.PI * 2); c.fill();
+  }
+  c.globalAlpha = 1;
+  // speed slashes across the chest, like the streaks on the logo's E
+  const slash = (y: number, len: number, w: number, col: string, a: number) => { // tapered and rising to the right, like the E's streaks
+    c.globalAlpha = a; c.fillStyle = col; c.beginPath();
+    c.moveTo(-0.6 * S, (y + 0.24) * S); c.lineTo((-0.6 + len) * S, y * S); c.lineTo((-0.6 + len) * S, (y + w * 0.3) * S); c.lineTo(-0.6 * S, (y + 0.24 + w) * S);
+    c.closePath(); c.fill(); };
+  slash(-0.3, 1.15, 0.09, d.slash[0], 0.92); slash(-0.14, 0.95, 0.06, d.slash[1], 0.75); slash(-0.02, 0.7, 0.04, d.slash[2], 0.5);
+  slash(0.2, 1.0, 0.07, d.slash[1], 0.45);
+  // the ball's swoosh sweeping round the hem
+  c.globalAlpha = 0.85; c.strokeStyle = d.swoosh; c.lineCap = "round";
+  c.lineWidth = S * 0.045; c.beginPath(); c.ellipse(0.12 * S, 0.5 * S, 0.5 * S, 0.17 * S, -0.18, Math.PI * 1.02, Math.PI * 1.75); c.stroke();
+  c.lineWidth = S * 0.018; c.beginPath(); c.ellipse(0.12 * S, 0.47 * S, 0.44 * S, 0.12 * S, -0.18, Math.PI * 1.05, Math.PI * 1.7); c.stroke();
+  c.globalAlpha = 1;
+  // performance mesh
+  c.fillStyle = "rgba(0,0,0,0.10)";
+  const m = Math.max(2, S * 0.018);
+  for (let y = -0.55 * S; y < 0.55 * S; y += m) for (let x = -0.55 * S; x < 0.55 * S; x += m) c.fillRect(x, y, Math.max(0.6, m * 0.35), Math.max(0.6, m * 0.35));
+}
+
 /** A shirt of width S (origin at its centre): a sublimated jersey (V-neck, mesh side panels, EK print) or a crew tee. */
-export function drawShirt(c: CanvasRenderingContext2D, S: number, jersey: boolean, k: SportColors, tint: number, label: string, word: string, print?: HTMLImageElement | null) {
-  const base = [k.court, k.ink, k.turf][tint % 3];
+export function drawShirt(c: CanvasRenderingContext2D, S: number, jersey: boolean, k: SportColors, tint: number, label: string, word: string, print?: HTMLImageElement | null, sub = false) {
+  const base = sub ? SUB[tint % 3].a : [k.court, k.ink, k.turf][tint % 3];
   const p = (x: number, y: number) => [x * S, y * S] as const;
   const path = new Path2D();
   path.moveTo(...p(-0.16, -0.5));
@@ -164,9 +204,15 @@ export function drawShirt(c: CanvasRenderingContext2D, S: number, jersey: boolea
   path.closePath();
   c.fillStyle = base; c.fill(path);
   c.save(); c.clip(path);
+  if (sub) sublimate(c, S, tint);
   // back of the neck seen through the collar
   c.fillStyle = mix(base, "#000000", 0.45); c.beginPath(); c.ellipse(0, -0.5 * S, 0.17 * S, jersey ? 0.08 * S : 0.06 * S, 0, 0, Math.PI); c.fill();
-  if (jersey) { // mesh side panels and sleeve trims in the accent colour
+  if (sub) { // contrast side panels with piping, and sleeve cuffs
+    const t = SUB[tint % 3].trim;
+    for (const x0 of [-0.335, 0.285]) { c.fillStyle = "rgba(0,0,0,0.28)"; c.fillRect(x0 * S, -0.2 * S, 0.05 * S, 0.75 * S); c.fillStyle = t; c.fillRect((x0 + (x0 < 0 ? 0.05 : 0)) * S - 0.004 * S, -0.2 * S, 0.008 * S, 0.75 * S); }
+    c.strokeStyle = t; c.lineWidth = S * 0.02;
+    c.beginPath(); c.moveTo(-0.52 * S, -0.24 * S); c.lineTo(-0.41 * S, -0.115 * S); c.moveTo(0.52 * S, -0.24 * S); c.lineTo(0.41 * S, -0.115 * S); c.stroke();
+  } else if (jersey) { // mesh side panels and sleeve trims in the accent colour
     const panel = (x: number) => { c.fillStyle = mix(k.spark, base, 0.62); c.fillRect(x * S, -0.2 * S, 0.05 * S, 0.75 * S); };
     panel(-0.34); panel(0.29);
     c.fillStyle = "rgba(0,0,0,0.12)";
@@ -191,14 +237,17 @@ export function drawShirt(c: CanvasRenderingContext2D, S: number, jersey: boolea
   c.setLineDash([]);
   c.restore();
   // ribbed collar
-  c.strokeStyle = jersey ? mix(k.spark, base, 0.45) : mix(base, "#000000", 0.25); c.lineWidth = Math.max(1, S * 0.03);
+  c.strokeStyle = sub ? SUB[tint % 3].trim : jersey ? mix(k.spark, base, 0.45) : mix(base, "#000000", 0.25); c.lineWidth = Math.max(1, S * 0.03);
   c.beginPath(); c.moveTo(-0.16 * S, -0.5 * S);
   if (jersey) { c.lineTo(0, -0.3 * S); c.lineTo(0.16 * S, -0.5 * S); } else c.bezierCurveTo(-0.12 * S, -0.4 * S, 0.12 * S, -0.4 * S, 0.16 * S, -0.5 * S);
   c.stroke();
   // print, slightly faded like ink in fabric
   if (print && print.complete && print.naturalWidth) { // the real logo as a slightly soft print
-    const w = S * (jersey ? 0.44 : 0.5), h = (w * print.naturalHeight) / print.naturalWidth;
-    c.globalAlpha *= 0.94; c.drawImage(print, -w / 2, (jersey ? 0.02 : -0.12) * S - h / 2, w, h); c.globalAlpha /= 0.94;
+    const w = S * (sub ? 0.36 : jersey ? 0.44 : 0.5), h = (w * print.naturalHeight) / print.naturalWidth;
+    const py = sub ? -0.17 * S : (jersey ? 0.02 : -0.12) * S;
+    if (sub) { c.save(); c.shadowColor = "rgba(0,0,0,0.35)"; c.shadowBlur = S * 0.02; }
+    c.globalAlpha *= 0.94; c.drawImage(print, -w / 2, py - h / 2, w, h);
+    if (sub) c.restore(); else c.globalAlpha /= 0.94;
     return;
   }
   c.fillStyle = "rgba(255,255,255,0.78)"; c.textAlign = "center"; c.textBaseline = "middle";
