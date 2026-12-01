@@ -159,7 +159,8 @@
 @media (max-width: 520px) { .brand img { height: 34px; } }
 .pill, .limeAction { background: linear-gradient(180deg, #d4fa3a, var(--brand-lime)); }
 .pill { color: #10180a; border-color: #8fb312; }
-.page .limeAction { color: #000; border: 1px solid #8fb312; }
+.page .limeAction { border: 1px solid #8fb312; }
+.page .limeAction, .page .limeAction:visited { color: #000; }
 .pill:hover, .limeAction:hover { background: linear-gradient(180deg, #e4fd6e, #d2f83a); }
 .page .limeAction:focus-visible { outline: 2px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px #141b22; }
 .kicker { color: var(--brand-blue); }
@@ -178,8 +179,8 @@
 }
 /* The kit uses the same page styles but has no randomizer generation. */
 .page[data-gen] {
-  --ball-hover-image: url("/for/ekourt/cursor-ball-contrast.png");
-  --ball-hover-image-2x: url("/for/ekourt/cursor-ball-contrast@2x.png");
+  --ball-hover-image: url("/for/ekourt/cursor-ball-contrast.png?v=40");
+  --ball-hover-image-2x: url("/for/ekourt/cursor-ball-contrast@2x.png?v=40");
 }
 .page :is(a, button, summary, label, select, video) {
   cursor: var(--ball-hover-image) 3 3, pointer;
