@@ -65,7 +65,7 @@ export function EkourtSite({ fx, review, kit = "pickleball" }: { fx: EkourtFx; r
           <p className={s.kicker}>Play more. Connect more. Live more.</p>
           <h1 id="ek-title">Play at <em>EKOURT.</em></h1>
           <p>Four USAPA standard courts under one roof in Lapu-Lapu City. Open 8am to 12am, from ₱450 an hour. And your own highlight reel, which no other court gives you.</p>
-          <div className={s.actions}><a className={s.pill} href="#booking">Book a court</a><a className={s.ghost} href="#highlights">Get your highlights</a></div>
+          <div className={s.actions}><a className={s.limeAction} href="#booking">Book a court</a><a className={s.ghost} href="#highlights">Get your highlights</a></div>
         </div>
       </section>
       <PhMarquee items={FACTS} label="EKOURT at a glance" seconds={36} />

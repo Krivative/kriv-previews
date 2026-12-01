@@ -166,8 +166,8 @@ export function EkourtBooking() {
         <button type="button" className={s.ghostDark} onClick={() => cancel(b)}>{b.pay === "hold" ? "Release hold" : "Cancel"}</button>
       </li>)}</ul> : <p className={s.tiny}>No bookings yet in this browser.</p>}
       <div className={s.payActions}>
-        <button type="button" className={s.ghostDark} onClick={() => setAdmin("membership")}>Membership</button>
-        <button type="button" className={s.ghostDark} onClick={() => setAdmin("admin")}>Venue admin demo</button>
+        <button type="button" className={s.limeAction} onClick={() => setAdmin("membership")}>Membership</button>
+        <button type="button" className={s.limeAction} onClick={() => setAdmin("admin")}>Venue admin demo</button>
       </div>
     </div>
 
